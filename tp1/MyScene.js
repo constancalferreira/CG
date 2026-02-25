@@ -28,6 +28,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this);
     this.diamond = new MyDiamond(this);
     this.triangle = new MyTriangle(this);
+    this.parallelogram = new MyParallelogram(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
@@ -95,6 +96,7 @@ export class MyScene extends CGFscene {
 
     this.diamond.display();
     this.triangle.display();
+    this.parallelogram.display();
 
     // ---- END Primitive drawing section
   }
