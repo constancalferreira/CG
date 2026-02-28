@@ -14,7 +14,7 @@ export class MyParallelogram extends CGFobject {
         this.vertices = [
             //Bottom
             0, 0, 0, // 0
-            1, 0, 0, // 1 
+            1, 0, 0, // 1
             2, 0, 0, // 2
             //Top
             3, 1, 0, // 3
@@ -22,13 +22,19 @@ export class MyParallelogram extends CGFobject {
             1, 1, 0 // 5
         ];
 
-        //Counter-clockwise reference of vertices
         this.indices = [
+           // Front Faces (Counter-clockwise)
             0, 1, 5,
             1, 2, 5,
             2, 4, 5,
             2, 3, 4,
-        ];
+
+            // Back Faces (Clockwise)
+            5, 1, 0,
+            5, 2, 1,
+            5, 4, 2,
+            4, 3, 2
+    ];
 
 
         //The defined indices (and corresponding vertices)
