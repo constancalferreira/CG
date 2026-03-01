@@ -1,11 +1,11 @@
 # CG 2025/2026
 
-## Group T0xG0y
+## Group T05G05
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
-
+| Constança Lemos Ferreira         | 202306850 | up202306850@up.pt                |
+| Leonor Alexandra Grilo Matias         | 202303772 | up202303772@up.pt                |
+| Pedro Andrade de Castro         | 202200044 | up202200044@up.pt                |
 ----
 
   - [tp1](tp1/README.md)
