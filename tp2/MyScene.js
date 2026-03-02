@@ -1,11 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyTangram } from "./MyTangram.js";
-import { MyUnitCube } from "./MyUnitCube.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
 
-/**
- * MyScene
- * @constructor
- */
 export class MyScene extends CGFscene {
   constructor() {
     super();
@@ -24,9 +20,11 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.depthFunc(this.gl.LEQUAL);
 
+    this.cube = new MyUnitCubeQuad(this);
+
     //Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.unitCube = new MyUnitCube(this);
+    this.unitCubeQuad = new MyUnitCubeQuad(this);
 
     this.tangram = new MyTangram(this);
 
@@ -93,7 +91,6 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
-
     const a = Math.PI / 4;
 
     this.pushMatrix();
@@ -105,7 +102,7 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.translate(5, -0.125, 5);
     this.scale(10, 0.25, 10);
-    this.unitCube.display();
+    this.unitCubeQuad.display();
     this.popMatrix();
 
     // ---- END Primitive drawing section
