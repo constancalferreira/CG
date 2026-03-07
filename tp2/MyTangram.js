@@ -28,9 +28,15 @@ export class MyTangram extends CGFobject {
         const a = Math.PI / 4;
 
         // Head
+        const headMatrix = [
+          Math.cos(a), -Math.sin(a), 0, 0,
+          Math.sin(a), Math.cos(a), 0, 0,
+          0, 0, 1, 0,
+          -Math.SQRT2 / 2, Math.SQRT2 / 2, 0, 1
+        ]
+
         this.scene.pushMatrix();
-        this.scene.translate(-Math.SQRT2 / 2, Math.SQRT2 / 2, 0);
-        this.scene.rotate(-a, 0, 0, 1);
+        this.scene.multMatrix(headMatrix);
         this.diamond.display();
         this.scene.popMatrix();
 
