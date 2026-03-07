@@ -94,8 +94,19 @@ export class MyScene extends CGFscene {
 
     // ---- BEGIN Primitive drawing section
 
+    const a = Math.PI / 4;
+
+    this.pushMatrix();
+    this.translate(5, 0, 5);
+    this.rotate(-2 * a, 1, 0, 0);
     this.tangram.display();
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.translate(5, -0.125, 5);
+    this.scale(10, 0.25, 10);
     this.unitCube.display();
+    this.popMatrix();
 
     // ---- END Primitive drawing section
   }
