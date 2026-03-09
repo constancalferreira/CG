@@ -20,8 +20,6 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.depthFunc(this.gl.LEQUAL);
 
-    this.cube = new MyUnitCubeQuad(this);
-
     //Initialize scene objects
     this.axis = new CGFaxis(this);
     this.unitCubeQuad = new MyUnitCubeQuad(this);
@@ -94,7 +92,7 @@ export class MyScene extends CGFscene {
     const a = Math.PI / 4;
 
     this.pushMatrix();
-    this.translate(5, 0, 5);
+    this.translate(5, 0.01, 5);
     this.rotate(-2 * a, 1, 0, 0);
     this.tangram.display();
     this.popMatrix();
