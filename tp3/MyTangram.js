@@ -1,9 +1,9 @@
 import { CGFobject } from '../lib/CGF.js';
 import { MyDiamond } from "./MyDiamond.js";
-import { MyParallelogram } from '../tp2/MyParallelogram.js';
-import { MyTriangle } from '../tp2/MyTriangle.js';
-import { MyTriangleBig } from '../tp2/MyTriangleBig.js';
-import { MyTriangleSmall } from '../tp2/MyTriangleSmall.js';
+import { MyParallelogram } from './MyParallelogram.js';
+import { MyTriangle } from './MyTriangle.js';
+import { MyTriangleBig } from './MyTriangleBig.js';
+import { MyTriangleSmall } from './MyTriangleSmall.js';
 
 /**
  * MyTangram
