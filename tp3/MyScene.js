@@ -175,7 +175,9 @@ export class MyScene extends CGFscene {
 
         // ---- BEGIN Primitive drawing section
 
-        this.materials[this.selectedMaterial].apply();
+        if (this.selectedObject !== 3) { 
+            this.materials[this.selectedMaterial].apply();
+        }
 
         this.pushMatrix();
         this.scale(this.scaleFactor,this.scaleFactor,this.scaleFactor);

@@ -95,7 +95,7 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(-Math.SQRT2 / 2, Math.SQRT2 / 2, 0);
         this.scene.rotate(a, 0, 0, 1);
-        this.green.apply();
+        this.scene.customMaterial.apply();
         this.diamond.display();
         this.scene.popMatrix();
 
