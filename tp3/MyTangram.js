@@ -5,18 +5,13 @@ import { MyTriangle } from './MyTriangle.js';
 import { MyTriangleBig } from './MyTriangleBig.js';
 import { MyTriangleSmall } from './MyTriangleSmall.js';
 
-/**
- * MyTangram
- * @constructor
- * @param scene - Reference to MyScene object
- */
 export class MyTangram extends CGFobject {
     constructor(scene) {
         super(scene);
-        this.initBuffers();
+        this.initParts();
     }
 
-    initBuffers() {
+    initParts() {
         this.diamond = new MyDiamond(this.scene);
         this.parallelogram = new MyParallelogram(this.scene);
         this.triangle = new MyTriangle(this.scene);
@@ -24,19 +19,29 @@ export class MyTangram extends CGFobject {
         this.striangle = new MyTriangleSmall(this.scene);
     }
 
+    enableNormalViz() {
+        this.diamond.enableNormalViz();
+        this.parallelogram.enableNormalViz();
+        this.triangle.enableNormalViz();
+        this.btriangle.enableNormalViz();
+        this.striangle.enableNormalViz();
+    }
+
+    disableNormalViz() {
+        this.diamond.disableNormalViz();
+        this.parallelogram.disableNormalViz();
+        this.triangle.disableNormalViz();
+        this.btriangle.disableNormalViz();
+        this.striangle.disableNormalViz();
+    }
+
     display() {
         const a = Math.PI / 4;
 
-        // Head
-        const headMatrix = [
-          Math.cos(a), -Math.sin(a), 0, 0,
-          Math.sin(a), Math.cos(a), 0, 0,
-          0, 0, 1, 0,
-          -Math.SQRT2 / 2, Math.SQRT2 / 2, 0, 1
-        ]
-
+        // Head (Diamond)
         this.scene.pushMatrix();
-        this.scene.multMatrix(headMatrix);
+        this.scene.translate(-Math.SQRT2 / 2, Math.SQRT2 / 2, 0);
+        this.scene.rotate(a, 0, 0, 1);
         this.diamond.display();
         this.scene.popMatrix();
 
@@ -47,39 +52,39 @@ export class MyTangram extends CGFobject {
         this.triangle.display();
         this.scene.popMatrix();
 
-        // Left Ear
+        // Left Ear (Parallelogram)
         this.scene.pushMatrix();
         this.scene.translate(0, Math.SQRT2, 0);
-        this.scene.rotate(Math.PI, 0, 1, 0);
-        this.scene.rotate( Math.PI / 4, 0, 0, 1);
+        this.scene.scale(-1, 1, 1); // Mirrored
+        this.scene.rotate(a, 0, 0, 1);
         this.parallelogram.display();
-        this.scene.popMatrix()
+        this.scene.popMatrix();
 
-        // Arms
+        // Arms (Small Triangles)
         this.scene.pushMatrix();
         this.scene.translate(0, -1, 0);
         this.scene.rotate(2 * a, 0, 0, 1);
         this.striangle.display();
-        this.scene.popMatrix()
+        this.scene.popMatrix();
 
         this.scene.pushMatrix();
         this.scene.translate(-1, -2, 0);
         this.scene.rotate(-2 * a, 0, 0, 1);
         this.striangle.display();
-        this.scene.popMatrix()
+        this.scene.popMatrix();
 
-        // Body
+        // Body (Big Triangle)
         this.scene.pushMatrix();
         this.scene.translate(0, -2, 0);
         this.scene.rotate(-2 * a, 0, 0, 1);
         this.btriangle.display();
-        this.scene.popMatrix()
+        this.scene.popMatrix();
 
-        // Legs
+        // Legs (Big Triangle)
         this.scene.pushMatrix();
-        this.scene.translate(2 - Math.SQRT2, - 2 - Math.SQRT2, 0);
+        this.scene.translate(2 - Math.SQRT2, -2 - Math.SQRT2, 0);
         this.scene.rotate(-3 * a, 0, 0, 1);
         this.btriangle.display();
-        this.scene.popMatrix()
+        this.scene.popMatrix();
     }
 }

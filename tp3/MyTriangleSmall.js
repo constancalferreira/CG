@@ -8,13 +8,35 @@ export class MyTriangleSmall extends CGFobject {
 
     initBuffers() {
         this.vertices = [
-            -1, 0, 0, 
-            1, 0, 0,
-            0, 1, 0 
+            // Front 
+            -1, 0, 0,   // 0
+            1, 0, 0,    // 1
+            0, 1, 0,     // 2
+
+            // Back 
+            -1, 0, 0,   // 3
+            1, 0, 0,    // 4
+            0, 1, 0     // 5
         ];
 
         this.indices = [
-            0, 1, 2
+            // Front
+            0, 1, 2,
+
+            // Back
+            2, 1, 0
+        ];
+
+        this.normals = [
+            // Front
+            0, 0, 1,
+            0, 0, 1,
+            0, 0, 1,
+
+            // Back
+            0, 0, -1,
+            0, 0, -1,
+            0, 0, -1
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;
