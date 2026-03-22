@@ -4,6 +4,7 @@ import { MyCone } from "./MyCone.js";
 import { MyPlane } from "./MyPlane.js";
 import { MyTangram } from "./MyTangram.js";
 import { MyUnitCube } from './MyUnitCube.js'
+import { MyPrism } from "./MyPrism.js";
 
 /**
 * MyScene
@@ -31,11 +32,12 @@ export class MyScene extends CGFscene {
         this.pyramid = new MyPyramid(this, 3, 1);
         this.tangram = new MyTangram(this, 3, 1);
         this.cube = new MyUnitCube(this, 5);
+        this.prism = new MyPrism(this, 6, 1);
 
-        this.objects = [this.plane, this.pyramid, this.cone, this.tangram, this.cube];
+        this.objects = [this.plane, this.pyramid, this.cone, this.tangram, this.cube, this.prism];
 
         // Labels and ID's for object selection on MyInterface
-        this.objectIDs = { 'Plane': 0 , 'Pyramid': 1, 'Cone': 2, 'Tangram': 3, 'Cube': 4 };
+        this.objectIDs = { 'Plane': 0, 'Pyramid': 1, 'Cone': 2, 'Tangram': 3, 'Cube': 4, 'Prism': 5 };
 
         //Other variables connected to MyInterface
         this.selectedObject = 0;
@@ -130,7 +132,7 @@ export class MyScene extends CGFscene {
         this.material3.setSpecular(1, 0, 0, 1.0);
         this.material3.setShininess(10.0);
 
-        // Wood 
+        // Wood
         this.material4 = new CGFappearance(this);
         this.material4.setAmbient(0.4, 0.2, 0.1, 1.0);
         this.material4.setDiffuse(0.5, 0.3, 0.1, 1.0);
@@ -175,7 +177,7 @@ export class MyScene extends CGFscene {
 
         // ---- BEGIN Primitive drawing section
 
-        if (this.selectedObject !== 3) { 
+        if (this.selectedObject !== 3) {
             this.materials[this.selectedMaterial].apply();
         }
 
