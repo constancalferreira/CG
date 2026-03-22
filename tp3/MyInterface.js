@@ -59,6 +59,10 @@ export class MyInterface extends CGFinterface {
         f2.addColor(this.scene.customMaterialValues,'Specular').onChange(this.scene.updateCustomMaterial.bind(this.scene));
         f2.add(this.scene.customMaterialValues,'Shininess', 0, 100).onChange(this.scene.updateCustomMaterial.bind(this.scene));
 
+        var f3 = this.gui.addFolder('Prism Controls');
+        f3.add(this.scene, 'slices', 3, 50, 1).name('Slices').onChange(this.scene.updatePrism.bind(this.scene));
+        f3.add(this.scene, 'stacks', 1, 100, 1).name('Stacks').onChange(this.scene.updatePrism.bind(this.scene));
+
         return true;
     }
 

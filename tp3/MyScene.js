@@ -32,7 +32,9 @@ export class MyScene extends CGFscene {
         this.pyramid = new MyPyramid(this, 3, 1);
         this.tangram = new MyTangram(this, 3, 1);
         this.cube = new MyUnitCube(this, 5);
-        this.prism = new MyPrism(this, 6, 1);
+        this.slices = 8;
+        this.stacks = 20;
+        this.prism = new MyPrism(this, this.slices, this.stacks);
 
         this.objects = [this.plane, this.pyramid, this.cone, this.tangram, this.cube, this.prism];
 
@@ -107,6 +109,14 @@ export class MyScene extends CGFscene {
 
     updateObjectComplexity(){
         this.objects[this.selectedObject].updateBuffers(this.objectComplexity);
+    }
+
+    updatePrism() {
+        this.prism = new MyPrism(this, this.slices, this.stacks);
+        const prismIndex = this.objectIDs['Prism'];
+        if (prismIndex !== undefined) {
+            this.objects[prismIndex] = this.prism;
+        }
     }
 
 
