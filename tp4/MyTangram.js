@@ -87,7 +87,8 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(1, 1 + Math.SQRT2, 0);
         this.scene.rotate(2 * a, 0, 0, 1);
-        this.pink.apply();
+        //this.pink.apply();
+        this.scene.tangramMaterial.apply();
         this.triangle.display();
         this.scene.popMatrix();
 
@@ -96,7 +97,8 @@ export class MyTangram extends CGFobject {
         this.scene.translate(0, Math.SQRT2, 0);
         this.scene.scale(-1, 1, 1); // Mirrored
         this.scene.rotate(a, 0, 0, 1);
-        this.yellow.apply();
+        //this.yellow.apply();
+        this.scene.tangramMaterial.apply();
         this.parallelogram.display();
         this.scene.popMatrix();
 
@@ -104,14 +106,16 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, -1, 0);
         this.scene.rotate(2 * a, 0, 0, 1);
-        this.purple.apply();
+        //this.purple.apply();
+        this.scene.tangramMaterial.apply();
         this.striangle.display();
         this.scene.popMatrix();
 
         this.scene.pushMatrix();
         this.scene.translate(-1, -2, 0);
         this.scene.rotate(-2 * a, 0, 0, 1);
-        this.red.apply();
+        //this.red.apply();
+        this.scene.tangramMaterial.apply();
         this.striangle.display();
         this.scene.popMatrix();
 
@@ -119,7 +123,8 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, -2, 0);
         this.scene.rotate(-2 * a, 0, 0, 1);
-        this.orange.apply();
+        //this.orange.apply();
+        this.scene.tangramMaterial.apply();
         this.btriangle.display();
         this.scene.popMatrix();
 
@@ -127,7 +132,8 @@ export class MyTangram extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(2 - Math.SQRT2, -2 - Math.SQRT2, 0);
         this.scene.rotate(-3 * a, 0, 0, 1);
-        this.blue.apply();
+        //this.blue.apply();
+        this.scene.tangramMaterial.apply();
         this.btriangle.display();
         this.scene.popMatrix();
     }
