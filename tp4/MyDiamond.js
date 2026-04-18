@@ -54,7 +54,12 @@ export class MyDiamond extends CGFobject {
 			0.00, 0.50, 
 			0.25, 0.75, 
 			0.25, 0.25, 
-			0.50, 0.50, 		];
+			0.50, 0.50, 
+			0.00, 0.50,
+        	0.25, 0.75,
+        	0.25, 0.25,
+        	0.50, 0.50 
+		];
 
 
 		this.primitiveType = this.scene.gl.TRIANGLES;

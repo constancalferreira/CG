@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance } from '../lib/CGF.js';
 import { MyDiamond } from "./MyDiamond.js";
 import { MyParallelogram } from './MyParallelogram.js';
+import { MyQuad } from './MyQuad.js';
 import { MyTriangle } from './MyTriangle.js';
 import { MyTriangleBig } from './MyTriangleBig.js';
 import { MyTriangleSmall } from './MyTriangleSmall.js';
@@ -68,8 +69,10 @@ export class MyTangram extends CGFobject {
         this.diamond = new MyDiamond(this.scene);
         this.parallelogram = new MyParallelogram(this.scene);
         this.triangle = new MyTriangle(this.scene);
-        this.btriangle = new MyTriangleBig(this.scene);
-        this.striangle = new MyTriangleSmall(this.scene);
+        this.btriangle = new MyTriangleBig(this.scene, [1, 0, 1, 1, 0.5, 0.5]);
+        this.btriangle2 = new MyTriangleBig(this.scene, [0, 0, 0.5, 0.5, 1, 0]);
+        this.striangle = new MyTriangleSmall(this.scene, [0, 0, 0.25, 0.25, 0, 0.5]);
+        this.striangle2 = new MyTriangleSmall(this.scene, [0.25, 0.75, 0.75, 0.75, 0.5, 0.5]);
     }
 
     display() {
@@ -116,7 +119,7 @@ export class MyTangram extends CGFobject {
         this.scene.rotate(-2 * a, 0, 0, 1);
         //this.red.apply();
         this.scene.tangramMaterial.apply();
-        this.striangle.display();
+        this.striangle2.display();
         this.scene.popMatrix();
 
         // Body (Big Triangle)
@@ -134,7 +137,7 @@ export class MyTangram extends CGFobject {
         this.scene.rotate(-3 * a, 0, 0, 1);
         //this.blue.apply();
         this.scene.tangramMaterial.apply();
-        this.btriangle.display();
+        this.btriangle2.display();
         this.scene.popMatrix();
     }
 }
