@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
 
 /**
  * MyScene
@@ -58,6 +59,7 @@ export class MyScene extends CGFscene {
         this.displayAxis = true;
         this.displayQuad = true;
         this.displayTangram = true;
+        this.displayCube = true;
         this.scaleFactor = 5;
         this.selectedTexture = -1;        
         this.wrapS = 0;
@@ -70,6 +72,19 @@ export class MyScene extends CGFscene {
         this.textureIds = { 'Board': 0, 'Floor': 1, 'Window': 2 };
         this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
         this.wrappingT = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
+
+        this.mineSide = new CGFtexture(this, 'images/mineSide.png');
+        this.mineTop = new CGFtexture(this, 'images/mineTop.png');
+        this.mineBottom = new CGFtexture(this, 'images/mineBottom.png');
+
+        this.cube = new MyUnitCubeQuad(this, 
+            this.mineTop,
+            this.mineSide,
+            this.mineSide,
+            this.mineSide,
+            this.mineSide,
+            this.mineBottom
+        );
 
       }
 
@@ -141,6 +156,10 @@ export class MyScene extends CGFscene {
 
         if (this.displayTangram) {
             this.tangram.display();
+        }
+
+        if (this.displayCube) {
+            this.cube.display();
         }
 
         // ---- END Primitive drawing section
