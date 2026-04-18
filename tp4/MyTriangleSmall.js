@@ -1,12 +1,12 @@
 import {CGFobject} from '../lib/CGF.js';
 
 export class MyTriangleSmall extends CGFobject {
-    constructor(scene) {
+    constructor(scene, texCoords) {
         super(scene);
-        this.initBuffers();
+        this.initBuffers(texCoords);
     }
 
-    initBuffers() {
+    initBuffers(texCoords) {
         this.vertices = [
             // Front 
             -1, 0, 0,   // 0
@@ -38,6 +38,13 @@ export class MyTriangleSmall extends CGFobject {
             0, 0, -1,
             0, 0, -1
         ];
+
+        this.texCoords = texCoords || [
+            0.5, 0,
+            1.0, 0,
+            0.75, 0.5
+        ];
+
 
         this.primitiveType = this.scene.gl.TRIANGLES;
 
