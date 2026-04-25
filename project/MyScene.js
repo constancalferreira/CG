@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
 import { MyHalfSphere } from "./MyHalfSphere.js";
 import { MyFloorDisk } from "./MyFloorDisk.js";
 
@@ -24,13 +24,16 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.depthFunc(this.gl.LEQUAL);
+    this.enableTextures(true);
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 24, 12);
     this.floorDisk = new MyFloorDisk(this, 64);
-    this.skyDomeSize = 10;
+    this.skyDomeSize = 200;
     this.lockCameraInside = false;
+
+    this.initMaterials();
 
     // Approximate eye-level camera for a standing person inside the dome.
     this.insideCameraPosition = vec3.fromValues(0, 1.7, 0);
@@ -55,6 +58,24 @@ export class MyScene extends CGFscene {
       vec3.fromValues(15, 15, 15),
       vec3.fromValues(0, 0, 0),
     );
+  }
+
+  initMaterials() {
+    this.skyAppearance = new CGFappearance(this);
+    this.skyAppearance.setAmbient(1.0, 1.0, 1.0, 1.0);
+    this.skyAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
+    this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1.0);
+    this.skyAppearance.setShininess(10.0);
+    this.skyAppearance.loadTexture("images/beautiful-cloudscape.jpg");
+    this.skyAppearance.setTextureWrap("REPEAT", "CLAMP_TO_EDGE");
+
+    this.landAppearance = new CGFappearance(this);
+    this.landAppearance.setAmbient(1.0, 1.0, 1.0, 1.0);
+    this.landAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
+    this.landAppearance.setSpecular(0.05, 0.05, 0.05, 1.0);
+    this.landAppearance.setShininess(10.0);
+    this.landAppearance.loadTexture("../tp5/textures/terrainmap.jpg");
+    this.landAppearance.setTextureWrap("REPEAT", "REPEAT");
   }
 
   lockCameraPositionInside() {
@@ -128,11 +149,13 @@ export class MyScene extends CGFscene {
 
     // ---- BEGIN Primitive drawing section
     this.pushMatrix();
+    this.skyAppearance.apply();
     this.scale(this.skyDomeSize, this.skyDomeSize, this.skyDomeSize);
     this.halfSphere.display();
     this.popMatrix();
 
     this.pushMatrix();
+    this.landAppearance.apply();
     this.scale(this.skyDomeSize, 1, this.skyDomeSize);
     this.floorDisk.display();
     this.popMatrix();
