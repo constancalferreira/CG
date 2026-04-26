@@ -101,6 +101,8 @@ export class ShaderScene extends CGFscene {
 		this.testShaders[5].setUniformsValues({ uSampler2: 1 });
 		this.testShaders[6].setUniformsValues({ uSampler2: 1, timeFactor: 0, normScale: this.scaleFactor });
 
+		this.testShaders[10].setUniformsValues({ uSampler2: 2, timeFactor: 0 });
+
 
 		// Shaders interface variables
 
