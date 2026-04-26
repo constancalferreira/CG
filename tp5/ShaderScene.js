@@ -116,7 +116,8 @@ export class ShaderScene extends CGFscene {
 			'Animation example': 6,
 			'Sepia': 7,
 			'Convolution': 8,
-			'Grayscale': 9
+			'Grayscale': 9,
+			'Water': 10
 		};
 
 		// shader code panels references
