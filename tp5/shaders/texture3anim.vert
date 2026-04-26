@@ -14,7 +14,7 @@ uniform sampler2D uSampler2;
 
 void main() {
 	vec3 offset=vec3(0.0,0.0,0.0);
-	
+
 	vTextureCoord = aTextureCoord;
 
 	float sinOffset = sin(timeFactor) * normScale * 0.01;
