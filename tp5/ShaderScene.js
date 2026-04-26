@@ -235,6 +235,11 @@ export class ShaderScene extends CGFscene {
 		// bind additional texture to texture unit 1
 		this.texture2.bind(1);
 
+		if (this.selectedExampleShader == 10) {
+			this.waterMap.bind(2);
+			this.waterTex.bind(0);
+		}
+
 		if (this.selectedObject==0) {
 			// teapot (scaled and rotated to conform to our axis)
 
