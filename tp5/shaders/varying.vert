@@ -11,7 +11,7 @@ uniform mat4 uPMatrix;
 uniform mat4 uNMatrix;
 
 uniform float normScale;
-varying vec4 coords;
+varying vec4 vPosition;
 varying vec4 normal;
 
 
@@ -20,7 +20,7 @@ void main() {
 
 	gl_Position = uPMatrix * uMVMatrix * vertex;
 
-	normal = vec4(aVertexNormal, 1.0);
+	vPosition = gl_Position;
 
-	coords=vertex/10.0;
+	normal = vec4(aVertexNormal, 1.0);
 }
