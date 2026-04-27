@@ -28,9 +28,12 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.halfSphere = new MyHalfSphere(this, 24, 12);
+    this.halfSphere = new MyHalfSphere(this, 30, 16);
     this.floorDisk = new MyFloorDisk(this, 64);
-    this.skyDomeSize = 200;
+    this.normalVizScale = 0.2; 
+    this.halfSphere.initNormalVizBuffers(this.normalVizScale); 
+    this.floorDisk.initNormalVizBuffers(this.normalVizScale); 
+    this.skyDomeSize = 30;
     this.lockCameraInside = false;
 
     this.initMaterials();
@@ -40,6 +43,7 @@ export class MyScene extends CGFscene {
 
     // Objects connected to MyInterface
     this.displayAxis = true;
+    this.displayNormals = false;
     this.scaleFactor = 1;
   }
 
@@ -149,6 +153,14 @@ export class MyScene extends CGFscene {
 
     // Draw axis
     if (this.displayAxis) this.axis.display();
+
+    if (this.displayNormals) {
+      this.halfSphere.enableNormalViz();
+      this.floorDisk.enableNormalViz();
+    } else {
+      this.halfSphere.disableNormalViz();
+      this.floorDisk.disableNormalViz();
+    }
 
     this.setDefaultAppearance();
 
