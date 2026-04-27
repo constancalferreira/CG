@@ -1,6 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
-import { MyHalfSphere } from "./MyHalfSphere.js";
-import { MyFloorDisk } from "./MyFloorDisk.js";
+import { MyHalfSphere } from "./environment/MyHalfSphere.js";
+import { MyFloorDisk } from "./environment/MyFloorDisk.js";
 
 /**
  * MyScene
@@ -66,7 +66,7 @@ export class MyScene extends CGFscene {
     this.skyAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1.0);
     this.skyAppearance.setShininess(10.0);
-    this.skyAppearance.loadTexture("images/beautiful-cloudscape.jpg");
+    this.skyAppearance.loadTexture("textures/beautiful-cloudscape.jpg");
     this.skyAppearance.setTextureWrap("REPEAT", "CLAMP_TO_EDGE");
 
     this.landAppearance = new CGFappearance(this);
