@@ -44,10 +44,19 @@ export class MyScene extends CGFscene {
   }
 
   initLights() {
-    this.lights[0].setPosition(15, 2, 5, 1);
-    this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
+    this.lights[0].setPosition(0, 50, 0, 1);
+    this.lights[0].setAmbient(0.2, 0.2, 0.2, 1.0);
+    this.lights[0].setDiffuse(0.3, 0.3, 0.3, 1.0);
     this.lights[0].enable();
     this.lights[0].update();
+
+    this.sunPosition = [50, 150, 80, 1];
+    this.lights[1].setPosition(...this.sunPosition); 
+    this.lights[1].setDiffuse(1.0, 0.9, 0.7, 1.0);
+    this.lights[1].setSpecular(1.0, 1.0, 1.0, 1.0);
+    this.lights[1].setConstantAttenuation(1);
+    this.lights[1].enable();
+    this.lights[1].update();
   }
 
   initCameras() {
@@ -76,6 +85,13 @@ export class MyScene extends CGFscene {
     this.landAppearance.setShininess(10.0);
     this.landAppearance.loadTexture("../tp5/textures/terrainmap.jpg");
     this.landAppearance.setTextureWrap("REPEAT", "REPEAT");
+
+    this.sunAppearance = new CGFappearance(this);
+    this.sunAppearance.setAmbient(0, 0, 0, 1);
+    this.sunAppearance.setDiffuse(0, 0, 0, 1);
+    this.sunAppearance.setSpecular(0, 0, 0, 1);
+    this.sunAppearance.setEmission(1, 0.9, 0.5, 1);    
+    this.sunAppearance.setShininess(5);
   }
 
   lockCameraPositionInside() {
@@ -120,6 +136,16 @@ export class MyScene extends CGFscene {
 
     // Apply transformations corresponding to the camera position relative to the origin
     this.applyViewMatrix();
+
+    this.lights[0].update();  
+    this.lights[1].update();
+
+    this.pushMatrix();
+    this.translate(this.sunPosition[0], this.sunPosition[1], this.sunPosition[2]);
+    this.scale(2, 2, 2);
+    this.sunAppearance.apply();
+    this.halfSphere.display();
+    this.popMatrix();
 
     // Draw axis
     if (this.displayAxis) this.axis.display();
