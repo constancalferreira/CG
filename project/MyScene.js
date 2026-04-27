@@ -7,7 +7,7 @@ import {
   CGFtexture,
 } from "../lib/CGF.js";
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
-import { MyFloorDisk } from "./environment/MyFloorDisk.js";
+import { MyFloor } from "./environment/MyFloor.js";
 
 /**
  * MyScene
@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 24, 12);
-    this.floorDisk = new MyFloorDisk(this, 64);
+    this.floor = new MyFloor(this, 50);
     this.skyDomeSize = 200;
     this.lockCameraInside = false;
 
@@ -91,7 +91,7 @@ export class MyScene extends CGFscene {
     this.landAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.landAppearance.setSpecular(0.05, 0.05, 0.05, 1.0);
     this.landAppearance.setShininess(10.0);
-    this.landAppearance.loadTexture("textures/terrainmap.jpg");
+    this.landAppearance.loadTexture("textures/terrainMap.jpg");
     this.landAppearance.setTextureWrap("REPEAT", "REPEAT");
   }
 
@@ -178,7 +178,7 @@ export class MyScene extends CGFscene {
     this.heightMap.bind(1);
     this.groundTexture.bind(0);
     this.scale(this.skyDomeSize, 1, this.skyDomeSize);
-    this.floorDisk.display();
+    this.floor.display();
     this.popMatrix();
 
     // ---- END Primitive drawing section
