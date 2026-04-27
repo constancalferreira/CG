@@ -5,17 +5,20 @@ import { CGFobject } from "../../lib/CGF.js";
  * @constructor
  * @param scene - Reference to MyScene object
  * @param nrDivs - number of divisions in both directions of the surface
+ * @param size - size of the floor (default 1)
  * @param minS - minimum texture coordinate in S
  * @param maxS - maximum texture coordinate in S
  * @param minT - minimum texture coordinate in T
  * @param maxT - maximum texture coordinate in T
  */
 export class MyFloor extends CGFobject {
-  constructor(scene, nrDivs, minS, maxS, minT, maxT) {
+  constructor(scene, nrDivs, size, minS, maxS, minT, maxT) {
     super(scene);
     nrDivs = typeof nrDivs !== "undefined" ? nrDivs : 1;
+    size = typeof size !== "undefined" ? size : 1;
     this.nrDivs = nrDivs;
-    this.patchLength = 1.0 / nrDivs;
+    this.size = size;
+    this.patchLength = size / nrDivs;
     this.minS = minS || 0;
     this.maxS = maxS || 1;
     this.minT = minT || 0;
@@ -30,9 +33,9 @@ export class MyFloor extends CGFobject {
     this.normals = [];
     this.texCoords = [];
 
-    var zCoord = -0.5;
+    var zCoord = -this.size / 2;
     for (var j = 0; j <= this.nrDivs; j++) {
-      var xCoord = -0.5;
+      var xCoord = -this.size / 2;
       for (var i = 0; i <= this.nrDivs; i++) {
         this.vertices.push(xCoord, 0, zCoord);
         this.normals.push(0, 1, 0);

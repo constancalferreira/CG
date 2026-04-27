@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 24, 12);
-    this.floor = new MyFloor(this, 50);
+    this.floor = new MyFloor(this, 50, 500);
     this.skyDomeSize = 200;
     this.lockCameraInside = false;
 
@@ -177,7 +177,6 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.terrainShader);
     this.heightMap.bind(1);
     this.groundTexture.bind(0);
-    this.scale(this.skyDomeSize, 1, this.skyDomeSize);
     this.floor.display();
     this.popMatrix();
 
