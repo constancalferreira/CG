@@ -1,4 +1,11 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
+import {
+  CGFscene,
+  CGFcamera,
+  CGFaxis,
+  CGFappearance,
+  CGFshader,
+  CGFtexture,
+} from "../lib/CGF.js";
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MyFloorDisk } from "./environment/MyFloorDisk.js";
 
@@ -32,6 +39,16 @@ export class MyScene extends CGFscene {
     this.floorDisk = new MyFloorDisk(this, 64);
     this.skyDomeSize = 200;
     this.lockCameraInside = false;
+
+    // Terrain shader
+    this.terrainShader = new CGFshader(
+      this.gl,
+      "shaders/terrain.vert",
+      "shaders/terrain.frag",
+    );
+    this.terrainShader.setUniformsValues({ uSampler2: 1 });
+    this.heightMap = new CGFtexture(this, "textures/terrainMap.jpg");
+    this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
 
     this.initMaterials();
 
@@ -74,7 +91,7 @@ export class MyScene extends CGFscene {
     this.landAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.landAppearance.setSpecular(0.05, 0.05, 0.05, 1.0);
     this.landAppearance.setShininess(10.0);
-    this.landAppearance.loadTexture("../tp5/textures/terrainmap.jpg");
+    this.landAppearance.loadTexture("textures/terrainmap.jpg");
     this.landAppearance.setTextureWrap("REPEAT", "REPEAT");
   }
 
@@ -148,14 +165,18 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
+    // Sky dome
     this.pushMatrix();
     this.skyAppearance.apply();
     this.scale(this.skyDomeSize, this.skyDomeSize, this.skyDomeSize);
     this.halfSphere.display();
     this.popMatrix();
 
+    // Terrain with shader
     this.pushMatrix();
-    this.landAppearance.apply();
+    this.setActiveShader(this.terrainShader);
+    this.heightMap.bind(1);
+    this.groundTexture.bind(0);
     this.scale(this.skyDomeSize, 1, this.skyDomeSize);
     this.floorDisk.display();
     this.popMatrix();
