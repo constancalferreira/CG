@@ -35,9 +35,12 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.halfSphere = new MyHalfSphere(this, 24, 12);
-    this.floor = new MyFloor(this, 50, 500);
-    this.skyDomeSize = 200;
+    this.halfSphere = new MyHalfSphere(this, 30, 16);
+    this.floor = new MyFloor(this, 5, 65);
+    this.normalVizScale = 0.2;
+    this.halfSphere.initNormalVizBuffers(this.normalVizScale);
+    this.floor.initNormalVizBuffers(this.normalVizScale);
+    this.skyDomeSize = 30;
     this.lockCameraInside = false;
 
     // Terrain shader
@@ -57,6 +60,7 @@ export class MyScene extends CGFscene {
 
     // Objects connected to MyInterface
     this.displayAxis = true;
+    this.displayNormals = false;
     this.scaleFactor = 1;
   }
 
@@ -68,7 +72,7 @@ export class MyScene extends CGFscene {
     this.lights[0].update();
 
     this.sunPosition = [50, 150, 80, 1];
-    this.lights[1].setPosition(...this.sunPosition); 
+    this.lights[1].setPosition(...this.sunPosition);
     this.lights[1].setDiffuse(1.0, 0.9, 0.7, 1.0);
     this.lights[1].setSpecular(1.0, 1.0, 1.0, 1.0);
     this.lights[1].setConstantAttenuation(1);
@@ -107,7 +111,7 @@ export class MyScene extends CGFscene {
     this.sunAppearance.setAmbient(0, 0, 0, 1);
     this.sunAppearance.setDiffuse(0, 0, 0, 1);
     this.sunAppearance.setSpecular(0, 0, 0, 1);
-    this.sunAppearance.setEmission(1, 0.9, 0.5, 1);    
+    this.sunAppearance.setEmission(1, 0.9, 0.5, 1);
     this.sunAppearance.setShininess(5);
   }
 
@@ -154,11 +158,15 @@ export class MyScene extends CGFscene {
     // Apply transformations corresponding to the camera position relative to the origin
     this.applyViewMatrix();
 
-    this.lights[0].update();  
+    this.lights[0].update();
     this.lights[1].update();
 
     this.pushMatrix();
-    this.translate(this.sunPosition[0], this.sunPosition[1], this.sunPosition[2]);
+    this.translate(
+      this.sunPosition[0],
+      this.sunPosition[1],
+      this.sunPosition[2],
+    );
     this.scale(2, 2, 2);
     this.sunAppearance.apply();
     this.halfSphere.display();
@@ -166,6 +174,14 @@ export class MyScene extends CGFscene {
 
     // Draw axis
     if (this.displayAxis) this.axis.display();
+
+    if (this.displayNormals) {
+      this.halfSphere.enableNormalViz();
+      this.floor.enableNormalViz();
+    } else {
+      this.halfSphere.disableNormalViz();
+      this.floor.disableNormalViz();
+    }
 
     this.setDefaultAppearance();
 
