@@ -36,7 +36,7 @@ export class MyScene extends CGFscene {
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
-    this.floor = new MyFloor(this, 5, 65);
+    this.floor = new MyFloor(this, 128, 65);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
     this.floor.initNormalVizBuffers(this.normalVizScale);
@@ -220,6 +220,7 @@ export class MyScene extends CGFscene {
     this.heightMap.bind(1);
     this.groundTexture.bind(0);
     this.floor.display();
+    this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
     // ---- END Primitive drawing section

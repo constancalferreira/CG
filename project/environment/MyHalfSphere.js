@@ -55,8 +55,7 @@ export class MyHalfSphere extends CGFobject {
         this.indices.push(current + 1, next + 1, next);
       }
     }
-    console.log(this.indices);
-    
+
     this.primitiveType = this.scene.gl.TRIANGLES;
     this.initGLBuffers();
   }
