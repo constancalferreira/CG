@@ -49,8 +49,16 @@ export class MyScene extends CGFscene {
       "shaders/terrain.vert",
       "shaders/terrain.frag",
     );
-    this.terrainShader.setUniformsValues({ uSampler2: 1 });
-    this.heightMap = new CGFtexture(this, "textures/terrainMap.jpg");
+    this.terrainShader.setUniformsValues({
+      uSampler: 0,
+      uSampler2: 1,
+      uSampler3: 2,
+      uFloorSize: 65,
+      baseHeightScale: 2.0,
+      mountainHeightScale: 5.0,
+    });
+    this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
+    this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
 
     this.initMaterials();
@@ -217,8 +225,9 @@ export class MyScene extends CGFscene {
     // Terrain with shader
     this.pushMatrix();
     this.setActiveShader(this.terrainShader);
-    this.heightMap.bind(1);
     this.groundTexture.bind(0);
+    this.heightMap.bind(1);
+    this.baseHeightMap.bind(2);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
