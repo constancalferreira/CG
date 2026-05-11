@@ -55,13 +55,17 @@ export class MyScene extends CGFscene {
       uSampler: 0,
       uSampler2: 1,
       uSampler3: 2,
+      uDirtSampler: 3,
       uFloorSize: 65,
       baseHeightScale: 2.0,
       mountainHeightScale: 5.0,
+      uPatchScale: 0.5,
+      uPatchIntensity: 0.35,
     });
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
+    this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
 
     this.initMaterials();
 
@@ -219,6 +223,7 @@ export class MyScene extends CGFscene {
     this.groundTexture.bind(0);
     this.heightMap.bind(1);
     this.baseHeightMap.bind(2);
+    this.dirtTexture.bind(3);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
