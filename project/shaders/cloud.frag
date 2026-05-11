@@ -31,32 +31,43 @@ float fbm(vec2 p) {
   return v;
 }
 
+float fbmAnimated(vec2 p, float t) {
+  float v = 0.0;
+  v += 0.5000 * noise(p + t * 0.004);
+  v += 0.2500 * noise(p * 2.0 + t * 0.006);
+  v += 0.1250 * noise(p * 4.0 + t * 0.010);
+  v += 0.0625 * noise(p * 8.0 + t * 0.016);
+  return v;
+}
+
 void main() {
   vec2 p = vTexCoord * 2.0 - 1.0;
 
-  float coverage = fbm(p * 0.5 + 4.7);
-  coverage = smoothstep(0.4, 0.75, coverage);
+  float coverage = fbm(p * 0.7 + 1.3 + uTime * 0.001);
+  coverage = smoothstep(0.35, 0.7, coverage);
   coverage = coverage * coverage * (3.0 - 2.0 * coverage);
 
+  vec2 driftDir = vec2(-1.0, 0.0);
   vec2 warp = vec2(
-    fbm(p * 0.6 + vec2(12.3) + uTime * 0.001),
-    fbm(p * 0.6 + vec2(45.7) + uTime * 0.0008)
+    fbm(p * 0.6 + vec2(12.3) + uTime * 0.006),
+    fbm(p * 0.6 + vec2(45.7) + uTime * 0.005)
   );
-  float cloudNoise = fbm(p * 2.5 + warp * 0.8 + uTime * 0.003);
+  float cloudNoise = fbmAnimated(p * 2.5 + warp * 0.8 + driftDir * uTime * 0.006, uTime * 0.8);
 
-  float rawDensity = smoothstep(0.5, 0.85, cloudNoise);
-  float density = rawDensity * rawDensity * (3.0 - 2.0 * rawDensity);
+  float core = smoothstep(0.58, 0.88, cloudNoise);
+  float wisp = smoothstep(0.4, 0.6, cloudNoise) * 0.15;
+  float density = max(core, wisp);
   density *= coverage;
 
   vec2 sunDir = normalize(uSunDirection.xz);
-  float shadowNoise = fbm((p + sunDir * 0.03) * 2.5 + warp * 0.8 + uTime * 0.003);
+  float shadowNoise = fbmAnimated((p + sunDir * 0.03) * 2.5 + warp * 0.8 + driftDir * uTime * 0.006, uTime * 0.8);
   float diff = shadowNoise - cloudNoise;
   float shading = 1.0 - diff * 3.0;
   shading = clamp(shading, 0.0, 1.0);
 
-  vec3 litColor = vec3(1.0, 0.95, 0.85);
-  vec3 shadowColor = vec3(0.3, 0.35, 0.5);
-  vec3 cloudColor = mix(shadowColor, litColor, pow(shading, 1.5));
+  vec3 litColor = vec3(0.7, 0.68, 0.65);
+  vec3 shadowColor = vec3(0.45, 0.47, 0.55);
+  vec3 cloudColor = mix(shadowColor, litColor, pow(shading, 2.0));
 
   float horizonFade = smoothstep(0.0, 0.3, vWorldPos.y / uSkyDomeSize);
 

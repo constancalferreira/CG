@@ -84,7 +84,7 @@ export class MyScene extends CGFscene {
       uSkyDomeSize: this.skyDomeSize,
       uSunDirection: [sx, sy, sz],
     });
-    this.cloudTime = 0;
+    this.cloudTime = 0.05;
 
     this.initMaterials();
 
@@ -237,7 +237,7 @@ export class MyScene extends CGFscene {
     this.popMatrix();
 
     // Procedural cloud layer
-    this.cloudTime += 0.01;
+    this.cloudTime += 0.8;
     this.cloudShader.setUniformsValues({ uTime: this.cloudTime });
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
