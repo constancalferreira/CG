@@ -61,6 +61,7 @@ export class MyScene extends CGFscene {
       mountainHeightScale: 5.0,
       uPatchScale: 0.5,
       uPatchIntensity: 0.35,
+      uPathWidth: 3.0,
     });
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
