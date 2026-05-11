@@ -56,17 +56,21 @@ export class MyScene extends CGFscene {
       uSampler2: 1,
       uSampler3: 2,
       uDirtSampler: 3,
+      uPathSampler: 4,
       uFloorSize: 65,
       baseHeightScale: 2.0,
       mountainHeightScale: 5.0,
-      uPatchScale: 0.5,
-      uPatchIntensity: 0.35,
+      uPatchScale: 2.0,
+      uPatchIntensity: 0.3,
       uPathWidth: 3.0,
+      uDenseGrassAmount: 0.7,
+      uDeadGrassAmount: 0.3,
     });
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
+    this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
 
     this.initMaterials();
 
@@ -225,6 +229,7 @@ export class MyScene extends CGFscene {
     this.heightMap.bind(1);
     this.baseHeightMap.bind(2);
     this.dirtTexture.bind(3);
+    this.pathTexture.bind(4);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
