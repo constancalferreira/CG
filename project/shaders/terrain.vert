@@ -12,6 +12,7 @@ uniform float uDeadGrassAmount;
 
 varying vec2 vTextureCoord;
 varying vec2 vWorldXZ;
+varying vec3 vNormal;
 varying float vGrassDensity;
 varying float vDeadDensity;
 
@@ -42,11 +43,27 @@ float fbm(vec2 p) {
   return value;
 }
 
+float sampleHeight(vec2 uv) {
+  float base = texture2D(uSampler3, uv).r * baseHeightScale;
+  float mountain = texture2D(uSampler2, uv).r * mountainHeightScale;
+  return base + mountain;
+}
+
 void main() {
   float baseHeight = texture2D(uSampler3, aTextureCoord).r;
   float mountainHeight = texture2D(uSampler2, aTextureCoord).r;
 
   float totalHeight = (baseHeight * baseHeightScale) + (mountainHeight * mountainHeightScale);
+
+  float du = 1.0 / 128.0;
+  float hL = sampleHeight(aTextureCoord - vec2(du, 0.0));
+  float hR = sampleHeight(aTextureCoord + vec2(du, 0.0));
+  float hD = sampleHeight(aTextureCoord - vec2(0.0, du));
+  float hU = sampleHeight(aTextureCoord + vec2(0.0, du));
+
+  float dx = 2.0 * du * uFloorSize;
+  float dz = 2.0 * du * uFloorSize;
+  vNormal = normalize(vec3(-(hR - hL) / dx, 1.0, -(hU - hD) / dz));
 
   float patchNoise = fbm(aVertexPosition.xz * uPatchScale * 2.0);
   float density = smoothstep(0.3, 0.7, patchNoise);

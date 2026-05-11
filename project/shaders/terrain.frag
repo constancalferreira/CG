@@ -2,6 +2,7 @@ precision highp float;
 
 varying vec2 vTextureCoord;
 varying vec2 vWorldXZ;
+varying vec3 vNormal;
 varying float vGrassDensity;
 varying float vDeadDensity;
 
@@ -53,15 +54,20 @@ void main() {
     discard;
   }
 
-  vec2 worldUV = vWorldXZ / uFloorSize + 0.5;
-  vec4 grassColor = texture2D(uSampler, worldUV);
-  vec4 dirtColor = texture2D(uDirtSampler, worldUV);
+  vec4 grassColor = texture2D(uSampler, vTextureCoord);
+  vec4 dirtColor = texture2D(uDirtSampler, vTextureCoord);
 
   float blend = noise(vWorldXZ * uPatchScale);
   blend = mix(blend, 0.3, 1.0 - uPatchIntensity);
 
+  vec3 n = normalize(vNormal);
+  vec3 lightDir = normalize(vec3(0.6, 0.7, 0.4));
+  float diffuse = max(dot(n, lightDir), 0.0);
   float adjustedBlend = mix(blend, 0.0, vGrassDensity);
   adjustedBlend = mix(adjustedBlend, 0.4, vDeadDensity);
+  float slope = 1.0 - n.y;
+  float shade = 1.0 - diffuse;
+  adjustedBlend = mix(adjustedBlend, 1.0, smoothstep(0.35, 0.75, slope) * shade * 0.5);
   vec4 color = mix(grassColor, dirtColor, adjustedBlend);
   color.rgb *= mix(1.0, 0.88, vGrassDensity);
 
@@ -79,7 +85,7 @@ void main() {
     float v = vWorldXZ.x * 0.15;
 
     vec4 pathTex = texture2D(uPathSampler, vec2(u, v));
-    vec4 soilTex = texture2D(uDirtSampler, worldUV * 2.0);
+    vec4 soilTex = texture2D(uDirtSampler, vTextureCoord * 2.0);
     vec4 pathColor = mix(soilTex, pathTex, 0.5);
 
     float pathMask = 1.0 - smoothstep(0.0, halfWidth, distToPath);
@@ -90,6 +96,13 @@ void main() {
 
     color = mix(color, pathColor, pathMask * 0.85);
   }
+
+  float hemiMix = n.y * 0.5 + 0.5;
+  vec3 skyLight = vec3(0.9, 0.92, 1.0);
+  vec3 groundLight = vec3(0.5, 0.45, 0.4);
+  vec3 ambient = mix(groundLight, skyLight, hemiMix);
+
+  color.rgb *= ambient * 0.2 + diffuse * 0.6 + 0.1;
 
   gl_FragColor = color;
 }
