@@ -9,6 +9,8 @@ import {
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
 import { MyRock } from "./environment/MyRock.js";
+import { MyRockSet } from "./environment/MyRockSet.js";
+
 
 /**
  * MyScene
@@ -62,7 +64,7 @@ export class MyScene extends CGFscene {
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
-
+    this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap);
     this.initMaterials();
 
     // Approximate eye-level camera for a standing person inside the dome.
@@ -238,6 +240,11 @@ export class MyScene extends CGFscene {
     this.translate(5, 2, 5); // Move it slightly away from the origin
     this.landAppearance.apply(); // Borrow your ground texture temporarily
     this.testRock.display();
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.setDefaultAppearance();
+    this.rockSet.display();
     this.popMatrix();
     // ---- END Primitive drawing section
   }
