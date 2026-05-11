@@ -7,6 +7,7 @@ import {
   CGFtexture,
 } from "../lib/CGF.js";
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
+import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
 
 /**
@@ -36,6 +37,7 @@ export class MyScene extends CGFscene {
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
+    this.sphere = new MySphere(this, 30, 16);
     this.floor = new MyFloor(this, 128, 65);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
@@ -79,7 +81,7 @@ export class MyScene extends CGFscene {
     this.lights[0].enable();
     this.lights[0].update();
 
-    this.sunPosition = [50, 150, 80, 1];
+    this.sunPosition = [0, 25, 10, 1];
     this.lights[1].setPosition(...this.sunPosition);
     this.lights[1].setDiffuse(1.0, 0.9, 0.7, 1.0);
     this.lights[1].setSpecular(1.0, 1.0, 1.0, 1.0);
@@ -169,17 +171,6 @@ export class MyScene extends CGFscene {
     this.lights[0].update();
     this.lights[1].update();
 
-    this.pushMatrix();
-    this.translate(
-      this.sunPosition[0],
-      this.sunPosition[1],
-      this.sunPosition[2],
-    );
-    this.scale(2, 2, 2);
-    this.sunAppearance.apply();
-    this.halfSphere.display();
-    this.popMatrix();
-
     // Draw axis
     if (this.displayAxis) this.axis.display();
 
@@ -230,6 +221,18 @@ export class MyScene extends CGFscene {
     this.baseHeightMap.bind(2);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
+    this.popMatrix();
+
+    // Sun (draw last so it renders on top of the sky dome)
+    this.pushMatrix();
+    this.translate(
+      this.sunPosition[0],
+      this.sunPosition[1],
+      this.sunPosition[2],
+    );
+    this.scale(0.8, 0.8, 0.8);
+    this.sunAppearance.apply();
+    this.sphere.display();
     this.popMatrix();
 
     // ---- END Primitive drawing section
