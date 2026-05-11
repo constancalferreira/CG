@@ -8,6 +8,7 @@ import {
 } from "../lib/CGF.js";
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
+import { MyRock } from "./environment/MyRock.js";
 
 /**
  * MyScene
@@ -42,6 +43,7 @@ export class MyScene extends CGFscene {
     this.floor.initNormalVizBuffers(this.normalVizScale);
     this.skyDomeSize = 30;
     this.lockCameraInside = false;
+    this.testRock = new MyRock(this, 7, 7, 0.4);
 
     // Terrain shader
     this.terrainShader = new CGFshader(
@@ -232,6 +234,11 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
+    this.pushMatrix();
+    this.translate(5, 2, 5); // Move it slightly away from the origin
+    this.landAppearance.apply(); // Borrow your ground texture temporarily
+    this.testRock.display();
+    this.popMatrix();
     // ---- END Primitive drawing section
   }
 }
