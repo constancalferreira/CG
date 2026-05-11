@@ -72,6 +72,20 @@ export class MyScene extends CGFscene {
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
 
+    // Procedural cloud shader
+    this.cloudShader = new CGFshader(
+      this.gl,
+      "shaders/cloud.vert",
+      "shaders/cloud.frag",
+    );
+    let sx = 0.597, sy = 0.696, sz = 0.398;
+    this.cloudShader.setUniformsValues({
+      uTime: 0,
+      uSkyDomeSize: this.skyDomeSize,
+      uSunDirection: [sx, sy, sz],
+    });
+    this.cloudTime = 0;
+
     this.initMaterials();
 
     // Approximate eye-level camera for a standing person inside the dome.
@@ -116,7 +130,7 @@ export class MyScene extends CGFscene {
     this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1.0);
     this.skyAppearance.setShininess(10.0);
     this.skyAppearance.loadTexture("textures/beautiful-cloudscape.jpg");
-    this.skyAppearance.setTextureWrap("REPEAT", "CLAMP_TO_EDGE");
+    this.skyAppearance.setTextureWrap("CLAMP_TO_EDGE", "CLAMP_TO_EDGE");
 
     this.landAppearance = new CGFappearance(this);
     this.landAppearance.setAmbient(1.0, 1.0, 1.0, 1.0);
@@ -221,6 +235,19 @@ export class MyScene extends CGFscene {
     this.scale(this.skyDomeSize, this.skyDomeSize, this.skyDomeSize);
     this.halfSphere.display();
     this.popMatrix();
+
+    // Procedural cloud layer
+    this.cloudTime += 0.01;
+    this.cloudShader.setUniformsValues({ uTime: this.cloudTime });
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+    this.pushMatrix();
+    this.setActiveShader(this.cloudShader);
+    this.scale(this.skyDomeSize * 0.98, this.skyDomeSize * 0.98, this.skyDomeSize * 0.98);
+    this.halfSphere.display();
+    this.setActiveShader(this.defaultShader);
+    this.popMatrix();
+    this.gl.disable(this.gl.BLEND);
 
     // Terrain with shader
     this.pushMatrix();
