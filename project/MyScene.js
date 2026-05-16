@@ -87,7 +87,22 @@ export class MyScene extends CGFscene {
     });
     this.cloudTime = 0.05;
 
-    this.grass = new MyGrass(this, 128, 65, 4, 3.0);
+    // Grass shader
+    this.grassShader = new CGFshader(
+      this.gl,
+      "shaders/grass.vert",
+      "shaders/grass.frag",
+    );
+    this.grassShader.setUniformsValues({
+      uMountainHeightmap: 1,
+      uBaseHeightmap: 2,
+      uFloorSize: 65,
+      baseHeightScale: 2.0,
+      mountainHeightScale: 5.0,
+      uWindStrength: 0.08,
+      uTime: 0,
+    });
+    this.grass = new MyGrass(this, 64, 65, 4, 3.0);
 
     this.initMaterials();
 
@@ -266,12 +281,15 @@ export class MyScene extends CGFscene {
 
     // Grass
     this.pushMatrix();
+    this.grassShader.setUniformsValues({ uTime: this.cloudTime * 0.04 });
+    this.setActiveShader(this.grassShader);
     this.groundTexture.bind(0);
     this.heightMap.bind(1);
     this.baseHeightMap.bind(2);
     this.gl.disable(this.gl.CULL_FACE);
     this.grass.display();
     this.gl.enable(this.gl.CULL_FACE);
+    this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
     // Sun (draw last so it renders on top of the sky dome)
