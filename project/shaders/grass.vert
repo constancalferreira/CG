@@ -5,6 +5,7 @@ attribute vec2 aTextureCoord;
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 uniform float uTime;
+uniform vec2 uWindDirection;
 uniform float uWindStrength;
 uniform float baseHeightScale;
 uniform float mountainHeightScale;
@@ -30,10 +31,10 @@ void main() {
 
   pos.y = terrainHeight + bladeLocalY;
 
-  float phase = pos.x * 0.8 + pos.z * 0.5 + uTime;
+  float phase = pos.x * 0.8 + pos.z * 0.5 + uTime + vSeed * 6.283;
   float wind = sin(phase) * bladeLocalY * uWindStrength;
-  pos.x += wind;
-  pos.z += wind * 0.4;
+  pos.x += wind * uWindDirection.x;
+  pos.z += wind * uWindDirection.y;
 
   gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
 

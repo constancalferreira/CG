@@ -99,6 +99,7 @@ export class MyScene extends CGFscene {
       uFloorSize: 65,
       baseHeightScale: 2.0,
       mountainHeightScale: 5.0,
+      uWindDirection: [1.0, 0.4],
       uWindStrength: 0.08,
       uTime: 0,
     });
