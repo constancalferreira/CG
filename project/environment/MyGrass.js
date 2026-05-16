@@ -12,9 +12,8 @@ export class MyGrass extends CGFobject {
   }
 
   _hash2(x, y) {
-    const d = x * 12.9898 + y * 78.233;
-    const v = Math.sin(d) * 43758.5453123;
-    return v - Math.floor(v);
+    const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453123;
+    return s - Math.floor(s);
   }
 
   _noise(x, y) {
@@ -32,12 +31,12 @@ export class MyGrass extends CGFobject {
   }
 
   _fbm(x, y) {
-    let v = 0;
-    v += 0.5 * this._noise(x, y);
-    v += 0.25 * this._noise(x * 2, y * 2);
-    v += 0.125 * this._noise(x * 4, y * 4);
-    v += 0.0625 * this._noise(x * 8, y * 8);
-    return v;
+    return (
+      0.5 * this._noise(x, y) +
+      0.25 * this._noise(x * 2, y * 2) +
+      0.125 * this._noise(x * 4, y * 4) +
+      0.0625 * this._noise(x * 8, y * 8)
+    );
   }
 
   _pathZ(x) {
@@ -47,9 +46,10 @@ export class MyGrass extends CGFobject {
   _onPath(x, z) {
     if (this.pathWidth <= 0) return false;
     const cz = this._pathZ(x);
-    const dist = Math.abs(z - cz);
-    const wv = 0.6 + 0.8 * this._fbm(x * 0.1, 7.3);
-    return dist < this.pathWidth * 0.5 * wv;
+    return (
+      Math.abs(z - cz) <
+      this.pathWidth * 0.5 * (0.6 + 0.8 * this._fbm(x * 0.1, 7.3))
+    );
   }
 
   _rand(s) {
@@ -64,6 +64,7 @@ export class MyGrass extends CGFobject {
     this.indices = [];
 
     const radius = this.size * 0.5;
+    const hw = 0.025;
     let seed = 0;
 
     for (let j = 0; j < this.nrDivs; j++) {
@@ -75,60 +76,41 @@ export class MyGrass extends CGFobject {
 
         for (let b = 0; b < this.density; b++) {
           seed += 1.371;
-          const r = [
-            this._rand(seed),
-            this._rand(seed + 7.777),
-            this._rand(seed + 13.139),
-            this._rand(seed + 23.987),
-            this._rand(seed + 37.421),
-          ];
 
-          const bx = cx + (r[0] - 0.5) * this.patchLength * 0.8;
-          const bz = cz + (r[1] - 0.5) * this.patchLength * 0.8;
+          const r0 = this._rand(seed);
+          const r1 = this._rand(seed + 7.777);
+          const bx = cx + (r0 - 0.5) * this.patchLength * 0.8;
+          const bz = cz + (r1 - 0.5) * this.patchLength * 0.8;
 
           if (this._onPath(bx, bz)) continue;
 
-          const height = 0.25 + r[2] * 0.35;
-          const la = r[3] * 2 * Math.PI,
-            lm = r[4] * 0.025;
+          const r2 = this._rand(seed + 13.139);
+          const r3 = this._rand(seed + 23.987);
+          const r4 = this._rand(seed + 37.421);
+
+          const height = 0.25 + r2 * 0.35;
+          const la = r3 * 2 * Math.PI,
+            lm = r4 * 0.025;
           const lx = Math.cos(la) * lm,
             lz = Math.sin(la) * lm;
 
-          const hw = 0.025,
-            tw = 0.01;
-          const verts = [
-            [bx - hw, 0, bz],
-            [bx + hw, 0, bz],
-            [bx + tw + lx, height, bz + lz],
-            [bx - tw + lx, height, bz + lz],
-          ];
-
-          const e1x = verts[1][0] - verts[0][0];
-          const e1y = verts[1][1] - verts[0][1];
-          const e1z = verts[1][2] - verts[0][2];
-          const e2x = verts[2][0] - verts[0][0];
-          const e2y = verts[2][1] - verts[0][1];
-          const e2z = verts[2][2] - verts[0][2];
-          let nx = e1y * e2z - e1z * e2y;
-          let ny = e1z * e2x - e1x * e2z;
-          let nz = e1x * e2y - e1y * e2x;
-          const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
-          if (len > 0) {
-            nx /= len;
-            ny /= len;
-            nz /= len;
-          }
+          const ny = -2 * hw * lz;
+          const nz = 2 * hw * height;
+          const len = Math.sqrt(ny * ny + nz * nz);
+          const nyl = len > 0 ? ny / len : 0;
+          const nzl = len > 0 ? nz / len : 1;
 
           const base = this.vertices.length / 3;
 
-          for (let k = 0; k < 4; k++) {
-            this.vertices.push(verts[k][0], verts[k][1], verts[k][2]);
-            this.normals.push(nx, ny, nz);
-            this.texCoords.push(r[0], height);
-          }
+          this.vertices.push(bx - hw, 0, bz);
+          this.vertices.push(bx + hw, 0, bz);
+          this.vertices.push(bx + lx, height, bz + lz);
+
+          this.normals.push(0, nyl, nzl, 0, nyl, nzl, 0, nyl, nzl);
+
+          this.texCoords.push(r0, height, r0, height, r0, height);
 
           this.indices.push(base, base + 1, base + 2);
-          this.indices.push(base, base + 2, base + 3);
         }
       }
     }
