@@ -9,6 +9,7 @@ import {
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
+import { MyGrass } from "./environment/MyGrass.js";
 
 /**
  * MyScene
@@ -85,6 +86,8 @@ export class MyScene extends CGFscene {
       uSunDirection: [sx, sy, sz],
     });
     this.cloudTime = 0.05;
+
+    this.grass = new MyGrass(this, 128, 65, 4, 3.0);
 
     this.initMaterials();
 
@@ -259,6 +262,16 @@ export class MyScene extends CGFscene {
     this.pathTexture.bind(4);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
+    this.popMatrix();
+
+    // Grass
+    this.pushMatrix();
+    this.groundTexture.bind(0);
+    this.heightMap.bind(1);
+    this.baseHeightMap.bind(2);
+    this.gl.disable(this.gl.CULL_FACE);
+    this.grass.display();
+    this.gl.enable(this.gl.CULL_FACE);
     this.popMatrix();
 
     // Sun (draw last so it renders on top of the sky dome)
