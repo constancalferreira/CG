@@ -103,7 +103,7 @@ export class MyScene extends CGFscene {
       uWindStrength: 0.08,
       uTime: 0,
     });
-    this.grass = new MyGrass(this, 64, 65, 4, 3.0);
+    this.grass = new MyGrass(this, 64, 65, 8, 3.0);
 
     this.initMaterials();
 
