@@ -14,7 +14,8 @@ export class MyBarn extends CGFobject {
         
         this.cube = new MyUnitCube(this.scene); 
         this.roof = new MyPrism(this.scene); 
-        this.windowQuad = new MyQuad(this.scene); // Instantiated the quad for the window
+        this.windowQuad = new MyQuad(this.scene);
+        this.doorQuad = new MyQuad(this.scene);
         
         this.initMaterials();
     }
@@ -51,6 +52,17 @@ export class MyBarn extends CGFobject {
         this.windowTexture = new CGFtexture(this.scene, 'textures/window.png');
         this.windowMaterial.setTexture(this.windowTexture);
         this.windowMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
+
+        // Door Material
+        this.doorMaterial = new CGFappearance(this.scene);
+        this.doorMaterial.setAmbient(0.6, 0.6, 0.6, 1.0);
+        this.doorMaterial.setDiffuse(0.9, 0.9, 0.9, 1.0);
+        this.doorMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.doorMaterial.setShininess(5.0);
+        
+        this.doorTexture = new CGFtexture(this.scene, 'textures/door.jpg'); 
+        this.doorMaterial.setTexture(this.doorTexture);
+        this.doorMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
     }
 
     display() {
@@ -86,6 +98,16 @@ export class MyBarn extends CGFobject {
         this.scene.scale(1.5, 1.5, 1.0);
         
         this.windowQuad.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+
+        this.doorMaterial.apply();
+
+        this.scene.translate(0, 1.5, (barnLength / 2) + 0.01);
+        this.scene.scale(2.0, 3.0, 1.0); // 2 units wide, 3 units high
+        
+        this.doorQuad.display();
         this.scene.popMatrix();
     }
 }
