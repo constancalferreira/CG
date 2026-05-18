@@ -267,7 +267,7 @@ export class MyScene extends CGFscene {
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
 
     this.pushMatrix();
-    this.translate(-12, 0, -8); 
+    this.translate(-10, 0, -13); 
     this.barn.display();
     this.popMatrix();
 
