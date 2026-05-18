@@ -263,10 +263,15 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+
     this.pushMatrix();
-    this.translate(12, 0, -8); 
+    this.translate(-12, 0, -8); 
     this.barn.display();
     this.popMatrix();
+
+    this.gl.disable(this.gl.BLEND);
 
     // Sun (draw last so it renders on top of the sky dome)
     this.pushMatrix();

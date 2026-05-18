@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyUnitCube } from './MyUnitCube.js'; 
 import { MyPrism } from './MyPrism.js'; 
+import { MyQuad } from './MyQuad.js'; // Imported MyQuad to display the window
 
 /**
  * MyBarn
@@ -13,6 +14,7 @@ export class MyBarn extends CGFobject {
         
         this.cube = new MyUnitCube(this.scene); 
         this.roof = new MyPrism(this.scene); 
+        this.windowQuad = new MyQuad(this.scene); // Instantiated the quad for the window
         
         this.initMaterials();
     }
@@ -38,6 +40,17 @@ export class MyBarn extends CGFobject {
         this.darkWoodTexture = new CGFtexture(this.scene, 'textures/dark_wood.jpg'); 
         this.darkWoodMaterial.setTexture(this.darkWoodTexture);
         this.darkWoodMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
+        // Window Material using window.avif
+        this.windowMaterial = new CGFappearance(this.scene);
+        this.windowMaterial.setAmbient(0.6, 0.6, 0.6, 1.0);
+        this.windowMaterial.setDiffuse(0.9, 0.9, 0.9, 1.0);
+        this.windowMaterial.setSpecular(0.3, 0.3, 0.3, 1.0);
+        this.windowMaterial.setShininess(20.0);
+        
+        this.windowTexture = new CGFtexture(this.scene, 'textures/window.png');
+        this.windowMaterial.setTexture(this.windowTexture);
+        this.windowMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
     }
 
     display() {
@@ -63,6 +76,16 @@ export class MyBarn extends CGFobject {
         this.scene.scale(barnWidth, roofHeight, barnLength);
         
         this.roof.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.windowMaterial.apply();
+        
+        this.scene.translate((barnWidth / 2) + 0.01, 3.0, 0);
+        this.scene.rotate(Math.PI / 2, 0, 1, 0);
+        this.scene.scale(1.5, 1.5, 1.0);
+        
+        this.windowQuad.display();
         this.scene.popMatrix();
     }
 }
