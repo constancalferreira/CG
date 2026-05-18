@@ -9,6 +9,7 @@ import {
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
+import { MyBarn } from "./objects/MyBarn.js";
 
 /**
  * MyScene
@@ -39,6 +40,7 @@ export class MyScene extends CGFscene {
     this.halfSphere = new MyHalfSphere(this, 30, 16);
     this.sphere = new MySphere(this, 30, 16);
     this.floor = new MyFloor(this, 128, 65);
+    this.barn = new MyBarn(this);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
     this.floor.initNormalVizBuffers(this.normalVizScale);
@@ -259,6 +261,11 @@ export class MyScene extends CGFscene {
     this.pathTexture.bind(4);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.translate(12, 0, -8); 
+    this.barn.display();
     this.popMatrix();
 
     // Sun (draw last so it renders on top of the sky dome)
