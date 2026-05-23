@@ -40,7 +40,6 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
     this.sphere = new MySphere(this, 30, 16);
-    
     this.floor = new MyFloor(this, 256, this.skyDomeSize * 2.0);
 
     this.barn = new MyBarn(this);
@@ -136,7 +135,7 @@ export class MyScene extends CGFscene {
     this.sunAppearance.setAmbient(0, 0, 0, 1);
     this.sunAppearance.setDiffuse(0, 0, 0, 1);
     this.sunAppearance.setSpecular(0, 0, 0, 1);
-    this.sunAppearance.setEmission(1, 0.9, 0.5, 1);
+    this.sunAppearance.setEmission(1.0, 0.95, 0.7, 1);
     this.sunAppearance.setShininess(5);
   }
 
@@ -256,10 +255,13 @@ export class MyScene extends CGFscene {
 
     this.gl.disable(this.gl.BLEND);
 
-    // 5. Sun object
+    // 5. Sun as a bright full sphere inside the dome
+    let sunDist = this.skyDomeSize * 0.92;
+    let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
+    let sunDir = [0, 25 / sunLen, 10 / sunLen];
     this.pushMatrix();
-    this.translate(this.sunPosition[0], this.sunPosition[1], this.sunPosition[2]);
-    this.scale(1.2, 1.2, 1.2);
+    this.translate(sunDir[0] * sunDist, sunDir[1] * sunDist, sunDir[2] * sunDist);
+    this.scale(3, 3, 3);
     this.sunAppearance.apply();
     this.sphere.display();
     this.popMatrix();

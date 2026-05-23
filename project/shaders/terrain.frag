@@ -35,8 +35,8 @@ float fbm(vec2 p) {
   return value;
 }
 
-float pathZ(float x) {
-  return fbm(vec2(x * 0.04, 0.0)) * 14.0 - 7.0;
+float pathZ(float x, float z) {
+  return fbm(vec2(x * 0.04, z * 0.02)) * 14.0 - 7.0;
 }
 
 void main() {
@@ -46,11 +46,26 @@ void main() {
     discard;
   }
 
-  // Continuous world-position tiling across the whole floor
+  // Warped texture coordinates to break up repetition
   vec2 texCoord = vWorldXZ * 0.15;
+  vec2 warp = vec2(
+    noise(vWorldXZ * 0.05 + 12.3),
+    noise(vWorldXZ * 0.05 + 45.7)
+  );
+  texCoord += warp * 0.3;
+  // Blend a second sample at a different scale for seamlessness
+  vec2 texCoord2 = vWorldXZ * 0.11 + warp * 0.2;
 
-  vec4 grassColor = texture2D(uSampler, texCoord);
-  vec4 dirtColor = texture2D(uDirtSampler, texCoord);
+  vec4 grassColor = mix(
+    texture2D(uSampler, texCoord),
+    texture2D(uSampler, texCoord2),
+    0.35
+  );
+  vec4 dirtColor = mix(
+    texture2D(uDirtSampler, texCoord),
+    texture2D(uDirtSampler, texCoord2),
+    0.35
+  );
 
   vec3 n = normalize(vNormal);
   vec3 lightDir = normalize(vec3(0.6, 0.7, 0.4));
@@ -65,12 +80,12 @@ void main() {
 
   vec4 color = mix(grassColor, dirtColor, blend);
 
-  // Path localized to the inner valley ring
+  // Path with organic meandering
   float radius = uFloorSize * 0.5;
   if (distFromCenter <= radius) {
-    float centerZ = pathZ(vWorldXZ.x);
+    float centerZ = pathZ(vWorldXZ.x, vWorldXZ.y);
     float distToPath = abs(vWorldXZ.y - centerZ);
-    float widthVar = mix(0.6, 1.4, fbm(vec2(vWorldXZ.x * 0.1, 7.3)));
+    float widthVar = mix(0.6, 1.4, fbm(vec2(vWorldXZ.x * 0.1, vWorldXZ.y * 0.05)));
     float halfWidth = uPathWidth * 0.5 * widthVar;
 
     if (distToPath < halfWidth) {
