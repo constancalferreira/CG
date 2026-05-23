@@ -248,8 +248,8 @@ export class MyScene extends CGFscene {
 
     // 4. Barn Model Placement
     this.pushMatrix();
-    this.translate(11.0, 0.4, 1.5);
-    this.rotate(-Math.PI / 3.5, 0, 1, 0); 
+    this.translate(8.0, 3.0, -22.0);
+    this.rotate(0, 0, 1, 0); 
     this.barn.display();
     this.popMatrix();
 
