@@ -10,6 +10,7 @@ uniform sampler2D uPathSampler;   // Pathway texture
 uniform float uFloorSize;
 uniform float uPatchIntensity;
 uniform float uPathWidth;
+uniform vec2 uBarnPos;
 
 float random(vec2 st) {
   return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
@@ -79,6 +80,36 @@ void main() {
   blend = mix(blend, 1.0, smoothstep(0.35, 0.75, slope) * shade * 0.5);
 
   vec4 color = mix(grassColor, dirtColor, blend);
+
+  // Barn approach path (rendered first so main road overrides it)
+  float roadZ_atBarn = pathZ(uBarnPos.x, uBarnPos.y);
+  vec2 roadPt = vec2(uBarnPos.x, roadZ_atBarn);
+  roadPt = mix(roadPt, uBarnPos, 0.25);
+  vec2 segDir = uBarnPos - roadPt;
+  float segLen = dot(segDir, segDir);
+  if (segLen > 0.0) {
+    float t = clamp(dot(vWorldXZ - roadPt, segDir) / segLen, 0.0, 1.0);
+    vec2 closestPt = roadPt + segDir * t;
+    float distToBarnPath = length(vWorldXZ - closestPt);
+    float widthVar2 = mix(0.6, 1.2, fbm(vec2(vWorldXZ.x * 0.15, vWorldXZ.y * 0.08)));
+    float barnHalfWidth = uPathWidth * 0.35 * widthVar2;
+
+    if (distToBarnPath < barnHalfWidth) {
+      float u2 = (distToBarnPath / barnHalfWidth) * 0.5 + 0.5;
+      float v2 = t * 3.0;
+      vec4 barnPathTex = texture2D(uPathSampler, vec2(u2, v2));
+      vec4 barnSoilTex = texture2D(uDirtSampler, vWorldXZ * 0.15);
+      vec4 barnPathColor = mix(barnSoilTex, barnPathTex, 0.5);
+
+      float barnMask = 1.0 - smoothstep(0.0, barnHalfWidth, distToBarnPath);
+      barnMask = smoothstep(0.0, 0.4, barnMask);
+
+      float worn2 = 1.0 - smoothstep(0.0, barnHalfWidth * 0.5, distToBarnPath);
+      barnPathColor.rgb *= mix(0.8, 1.0, worn2);
+
+      color = mix(color, barnPathColor, barnMask * 0.85);
+    }
+  }
 
   // Path with organic meandering
   float radius = uFloorSize * 0.5;

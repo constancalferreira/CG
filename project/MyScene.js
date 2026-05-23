@@ -65,6 +65,7 @@ export class MyScene extends CGFscene {
       mountainHeightScale: 10.0,
       uPatchIntensity: 0.3,
       uPathWidth: 6.0,
+      uBarnPos: [0, -22.0],
     });
 
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
@@ -248,7 +249,7 @@ export class MyScene extends CGFscene {
 
     // 4. Barn Model Placement
     this.pushMatrix();
-    this.translate(8.0, 3.0, -22.0);
+    this.translate(0, 3.0, -22.0);
     this.rotate(0, 0, 1, 0); 
     this.barn.display();
     this.popMatrix();
