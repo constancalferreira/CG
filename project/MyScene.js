@@ -270,74 +270,97 @@ export class MyScene extends CGFscene {
 
     this.fenceMat.apply();
     
-    let fenceTracks = [
-      { startX: -5.0, startZ: -19.0, dirX: -1.0, dirZ: 1.15 },
-      { startX:  5.0, startZ: -19.0, dirX:  1.0, dirZ: 1.15 } 
-    ];
-
-    let maxSegments = 15;   
+    let fencePositions = [];
+    let startX = -30.0, endX = 30.0;
+    let startZ = -70.0, roadZ = -6.0;
     let segmentLength = 2.0;
-    
-    for (let track of fenceTracks) {
-      let magnitude = Math.sqrt(track.dirX * track.dirX + track.dirZ * track.dirZ);
-      let stepX = (track.dirX / magnitude) * segmentLength;
-      let stepZ = (track.dirZ / magnitude) * segmentLength;
-      
-      let angle = Math.atan2(-stepZ, stepX);
 
-      for (let i = 0; i < maxSegments; i++) {
-        let px = track.startX + i * stepX;
-        let pz = track.startZ + i * stepZ;
+    for (let x = startX; x <= endX; x += segmentLength) {
+        fencePositions.push({ px: x, pz: startZ, angle: 0 });
+    }
 
-        let dxToEntrance = px - 0.0;
-        let dzToEntrance = pz - (-16.0);
-        let distanceFromBarn = Math.sqrt(dxToEntrance * dxToEntrance + dzToEntrance * dzToEntrance);
+    for (let z = startZ; z <= roadZ; z += segmentLength) {
+        fencePositions.push({ px: startX, pz: z, angle: Math.PI / 2 });
+        fencePositions.push({ px: endX, pz: z, angle: Math.PI / 2 });
+    }
 
-        if (distanceFromBarn > 18) {
-            break; 
-        }
-
+    for (let f of fencePositions) {
         this.pushMatrix();
-        
-        // --- SAMPLING HEIGHT CONTOURS ---
-        // Right now you have a hardcoded vertical offset of 3.0. 
-        // If your floor object exposes a height evaluation calculation, look it up:
-        // let currentGroundHeight = this.floor.getHeight(px, pz);
-        // this.translate(px, currentGroundHeight, pz);
-        this.translate(px, 3.0, pz); 
-        
-        this.rotate(angle, 0, 1, 0);
-        
-        // Retain your unique organic sin-wave twisting so the rails look beautifully old
-        this.rotate(Math.sin(i) * 0.03, 0, 1, 0);
-        
-        // Display our updated single-post segment
+        this.translate(f.px, 3.0, f.pz); 
+        this.rotate(f.angle, 0, 1, 0);
         this.fenceSegment.display();
-        
         this.popMatrix();
-      }
     }
 
     this.hayAppearance.apply();
 
     let hayPositions = [
-      { x: 13, y: 4, z: -6.5, scale: 1.1, rotY: 0.0 },
-      { x: 13, y: 4, z: -5,   scale: 1.1, rotY: 0.0 },
-      { x: 13, y: 4, z: -3.5, scale: 1.1, rotY: 0.0 },
-      { x: 13, y: 5.3, z: -4.3, scale: 1.1, rotY: 0.0 },
-      { x: 13, y: 5.3, z: -5.8, scale: 1.1, rotY: 0.0 },
-      { x: 13, y: 5.3, z: -5.8, scale: 1.1, rotY: 0.0 }, 
-      { x: 13, y: 6.6, z: -5,   scale: 1.1, rotY: 0.0 },
+      { x: -10.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5,  y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+
+      { x: -10.0, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5,  y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+
+      { x: -10.0, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5,  y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5,  y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0,  y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+
+      { x: 5.5,   y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0,  y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25,  y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25,  y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 7.9, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+
+      { x: 5.5,   y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0,  y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25,  y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25,  y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 7.9, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+
+      { x: 5.5,   y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0,  y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25,  y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25,  y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0,   y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5,   y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75,  y: 7.9, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
     ];
-
-    let groupX = 13.0;
-    let groupZ = -5.0;
-    let globalRotationY = Math.PI / 4; 
-
-    this.pushMatrix();
-    this.translate(groupX, 0, groupZ);
-    this.rotate(globalRotationY, 0, 1, 0);
-    this.translate(-groupX, 0, -groupZ);
 
     for (let bale of hayPositions) {
       this.pushMatrix();
@@ -347,8 +370,6 @@ export class MyScene extends CGFscene {
       this.hay.display();
       this.popMatrix();
     }
-
-    this.popMatrix();
 
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
