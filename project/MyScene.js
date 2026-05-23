@@ -9,6 +9,9 @@ import {
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
+import { MyRock } from "./environment/MyRock.js";
+import { MyRockSet } from "./environment/MyRockSet.js";
+
 
 /**
  * MyScene
@@ -44,6 +47,7 @@ export class MyScene extends CGFscene {
     this.floor.initNormalVizBuffers(this.normalVizScale);
     this.skyDomeSize = 30;
     this.lockCameraInside = false;
+    this.testRock = new MyRock(this, 7, 7, 0.4);
 
     // Terrain shader
     this.terrainShader = new CGFshader(
@@ -69,6 +73,7 @@ export class MyScene extends CGFscene {
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
+    this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture);
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
 
@@ -85,12 +90,10 @@ export class MyScene extends CGFscene {
       uSunDirection: [sx, sy, sz],
     });
     this.cloudTime = 0.05;
-
     this.initMaterials();
 
     // Approximate eye-level camera for a standing person inside the dome.
-    this.insideCameraPosition = vec3.fromValues(0, 1.7, 0);
-
+    this.insideCameraPosition = [0, 1.7, 0];
     // Objects connected to MyInterface
     this.displayAxis = true;
     this.displayNormals = false;
@@ -118,8 +121,8 @@ export class MyScene extends CGFscene {
       0.4,
       0.1,
       500,
-      vec3.fromValues(15, 15, 15),
-      vec3.fromValues(0, 0, 0),
+      [15, 15, 15],
+      [0, 0, 0]
     );
   }
 
@@ -161,13 +164,11 @@ export class MyScene extends CGFscene {
     }
 
     this.camera.setPosition(this.insideCameraPosition);
-    this.camera.setTarget(
-      vec3.fromValues(
-        this.insideCameraPosition[0] + dirX,
-        this.insideCameraPosition[1] + dirY,
-        this.insideCameraPosition[2] + dirZ,
-      ),
-    );
+    this.camera.setTarget([
+      this.insideCameraPosition[0] + dirX,
+      this.insideCameraPosition[1] + dirY,
+      this.insideCameraPosition[2] + dirZ
+    ]);
   }
 
   setDefaultAppearance() {
@@ -261,6 +262,18 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
+    // Draw a test rock and the rock set
+    this.pushMatrix();
+    this.translate(5, 2, 5); // Move it slightly away from the origin
+    this.landAppearance.apply(); // Borrow ground appearance temporarily
+    this.testRock.display();
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.setDefaultAppearance();
+    this.rockSet.display();
+    this.popMatrix();
+
     // Sun (draw last so it renders on top of the sky dome)
     this.pushMatrix();
     this.translate(
@@ -272,7 +285,6 @@ export class MyScene extends CGFscene {
     this.sunAppearance.apply();
     this.sphere.display();
     this.popMatrix();
-
     // ---- END Primitive drawing section
   }
 }
