@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../lib/CGF.js';
 import { MyQuad } from './MyQuad.js';
 import { MyGambrelWall } from './MyGambrelWall.js';
+import { MyWindow } from './MyWindow.js';
 
 export class MyBarn extends CGFobject {
   constructor(scene) {
@@ -14,6 +15,7 @@ export class MyBarn extends CGFobject {
 
     this.quad = new MyQuad(this.scene);
     this.gambrelWall = new MyGambrelWall(this.scene);
+    this.barnWindow = new MyWindow(this.scene);
 
     this.barnShader = new CGFshader(
       this.scene.gl,
@@ -21,6 +23,13 @@ export class MyBarn extends CGFobject {
       'shaders/barn.frag'
     );
     this.barnShader.setUniformsValues({ uSampler: 0 });
+
+    this.roofShader = new CGFshader(
+      this.scene.gl,
+      'shaders/roof.vert',
+      'shaders/roof.frag'
+    );
+    this.roofShader.setUniformsValues({ uSampler: 0 });
 
     let t60 = Math.tan(Math.PI / 3);
     let t15 = Math.tan(Math.PI / 12);
@@ -83,6 +92,18 @@ export class MyBarn extends CGFobject {
     this.doorTexture = new CGFtexture(this.scene, 'textures/door.jpg');
     this.doorMaterial.setTexture(this.doorTexture);
     this.doorMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
+
+    this.darkGlassMat = new CGFappearance(this.scene);
+    this.darkGlassMat.setAmbient(0.05, 0.05, 0.07, 1.0);
+    this.darkGlassMat.setDiffuse(0.1, 0.1, 0.15, 1.0);
+    this.darkGlassMat.setSpecular(0.8, 0.8, 0.9, 1.0);
+    this.darkGlassMat.setShininess(30.0);
+
+    this.whiteMaterial = new CGFappearance(this.scene);
+    this.whiteMaterial.setAmbient(0.5, 0.47, 0.42, 1.0);
+    this.whiteMaterial.setDiffuse(0.62, 0.58, 0.52, 1.0);
+    this.whiteMaterial.setSpecular(0.05, 0.05, 0.05, 1.0);
+    this.whiteMaterial.setShininess(1.0);
   }
 
   display() {
@@ -111,7 +132,8 @@ export class MyBarn extends CGFobject {
 
     this.scene.setActiveShader(this.scene.defaultShader);
 
-    this.roofMaterial.apply();
+    this.scene.setActiveShader(this.roofShader);
+    this.roofTexture.bind(0);
     this.scene.pushMatrix();
     this.scene.translate(0, 0, hd);
     this.gambrelWall.display();
@@ -122,7 +144,6 @@ export class MyBarn extends CGFobject {
     this.gambrelWall.display();
     this.scene.popMatrix();
 
-    this.roofMaterial.apply();
     this.scene.gl.disable(this.scene.gl.CULL_FACE);
 
     let panels = [
@@ -142,55 +163,84 @@ export class MyBarn extends CGFobject {
       this.scene.popMatrix();
     }
     this.scene.gl.enable(this.scene.gl.CULL_FACE);
+    this.scene.setActiveShader(this.scene.defaultShader);
 
+    let ws = 1.2;
     for (let z of [-3, 0, 3]) {
-      this.scene.pushMatrix();
-      this.windowMaterial.apply();
-      this.scene.translate(hw + 0.02, 4.5, z);
-      this.scene.rotate(Math.PI / 2, 0, 1, 0);
-      this.scene.scale(1.2, 1.2, 1);
-      this.quad.display();
-      this.scene.popMatrix();
+      for (let sx of [-1, 1]) {
+        let wx = sx * hw + sx * 0.02;
+        let ry = sx * Math.PI / 2;
+        this.scene.pushMatrix();
+        this.scene.translate(wx, 4.5, z);
+        this.scene.rotate(ry, 0, 1, 0);
+        this.scene.scale(ws, ws, 1);
+        this.barnWindow.display(this.darkGlassMat, this.whiteMaterial);
+        this.scene.popMatrix();
+      }
+    }
 
+    for (let gx of [-1.8, 1.8]) {
       this.scene.pushMatrix();
-      this.windowMaterial.apply();
-      this.scene.translate(-hw - 0.02, 4.5, z);
-      this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-      this.scene.scale(1.2, 1.2, 1);
-      this.quad.display();
+      this.scene.translate(gx, 10.5, hd + 0.02);
+      this.scene.scale(0.8, 1.4, 1);
+      this.barnWindow.display(this.darkGlassMat, this.whiteMaterial);
       this.scene.popMatrix();
     }
 
     this.scene.pushMatrix();
-    this.windowMaterial.apply();
-    this.scene.translate(-1.8, 10.5, hd + 0.02);
-    this.scene.scale(0.8, 1.5, 1);
-    this.quad.display();
-    this.scene.popMatrix();
-    this.scene.pushMatrix();
-    this.windowMaterial.apply();
-    this.scene.translate(1.8, 10.5, hd + 0.02);
-    this.scene.scale(0.8, 1.5, 1);
-    this.quad.display();
-    this.scene.popMatrix();
-
-    this.scene.pushMatrix();
-    this.windowMaterial.apply();
     this.scene.translate(0, 6.5, hd + 0.02);
-    this.scene.scale(1.2, 1.0, 1.0);
-    this.quad.display();
+    this.scene.scale(1.0, 0.85, 1);
+    this.barnWindow.display(this.darkGlassMat, this.whiteMaterial);
     this.scene.popMatrix();
 
-    this.doorMaterial.apply();
-    this.scene.pushMatrix();
-    this.scene.translate(-0.8, 1.5, hd + 0.02);
-    this.scene.scale(1.5, 3.0, 1.0);
-    this.quad.display();
-    this.scene.popMatrix();
-    this.scene.pushMatrix();
-    this.scene.translate(0.8, 1.5, hd + 0.02);
-    this.scene.scale(1.5, 3.0, 1.0);
-    this.quad.display();
-    this.scene.popMatrix();
+    let dh = 3.0;
+    let dw = 1.5;
+    let doorZ = hd + 0.02;
+    let stripeW = 0.05;
+    let diagLen = Math.sqrt(dw * dw + dh * dh);
+    let diagAngle = Math.atan2(dh, dw);
+    for (let dx of [-0.8, 0.8]) {
+      this.scene.setActiveShader(this.barnShader);
+      this.woodTexture.bind(0);
+      this.scene.pushMatrix();
+      this.scene.translate(dx, 1.5, doorZ);
+      this.scene.scale(dw, dh, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.setActiveShader(this.scene.defaultShader);
+      this.whiteMaterial.apply();
+      this.scene.pushMatrix();
+      this.scene.translate(dx - dw * 0.5 + stripeW * 0.5, 1.5, doorZ + 0.01);
+      this.scene.scale(stripeW, dh, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.pushMatrix();
+      this.scene.translate(dx + dw * 0.5 - stripeW * 0.5, 1.5, doorZ + 0.01);
+      this.scene.scale(stripeW, dh, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.pushMatrix();
+      this.scene.translate(dx, 1.5 + dh * 0.5 - stripeW * 0.5, doorZ + 0.01);
+      this.scene.scale(dw, stripeW, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.pushMatrix();
+      this.scene.translate(dx, 1.5 - dh * 0.5 + stripeW * 0.5, doorZ + 0.01);
+      this.scene.scale(dw, stripeW, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.pushMatrix();
+      this.scene.translate(dx, 1.5, doorZ + 0.01);
+      this.scene.rotate(diagAngle, 0, 0, 1);
+      this.scene.scale(diagLen, stripeW, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+      this.scene.pushMatrix();
+      this.scene.translate(dx, 1.5, doorZ + 0.01);
+      this.scene.rotate(-diagAngle, 0, 0, 1);
+      this.scene.scale(diagLen, stripeW, 1);
+      this.quad.display();
+      this.scene.popMatrix();
+    }
   }
 }
