@@ -2,12 +2,13 @@ import { CGFobject } from "../../lib/CGF.js";
 import { MyRock } from "./MyRock.js";
 
 export class MyRockSet extends CGFobject {
-  constructor(scene, numRocks, textures, mountainMap, terrainMap) {
+  constructor(scene, numRocks, textures, mountainMap, terrainMap, pathTexture) {
     super(scene);
     this.numRocks = numRocks;
     this.textures = textures; // Array of multiple CGFtextures for variety
     this.mountainMap = mountainMap;
     this.terrainMap = terrainMap;
+    this.pathTexture = pathTexture;
 
     this.rocks = [];
     this.rockTransforms = [];
@@ -20,12 +21,20 @@ export class MyRockSet extends CGFobject {
     for (let i = 0; i < this.numRocks; i++) {
       let radius = 0.2 + Math.random() * 0.4;
       let rock = new MyRock(this.scene, 7, 7, radius);
-      this.rocks.push(rock);
 
-      // Random Position (mapped to your 65x65 floor)
-      let tx = (Math.random() - 0.5) * 65;
-      let ty = 0; // We calculate this properly in updateRockHeights!
-      let tz = (Math.random() - 0.5) * 65;
+      // Random Position (mapped to your 65x65 floor). Attempt to avoid
+      // placing rocks on the pathway by sampling the provided path texture.
+      let tx, ty = 0, tz;
+      const maxAttempts = 12;
+      let attempt = 0;
+      do {
+        tx = (Math.random() - 0.5) * 65;
+        tz = (Math.random() - 0.5) * 65;
+        attempt++;
+      } while (this.isOnPath(tx, tz) && attempt < maxAttempts);
+
+      // push rock once position chosen
+      this.rocks.push(rock);
 
       let rotY = Math.random() * Math.PI * 2;
       let sx = 0.8 + Math.random() * 0.6;
@@ -40,9 +49,45 @@ export class MyRockSet extends CGFobject {
         rotateY: rotY,
         scale: [sx, sy, sz],
         texIndex: texIndex,
-        radius: radius
+        radius: radius 
       });
     }
+  }
+
+  // Determine whether a world coordinate (tx,tz) lies on the pathway by
+  // sampling the path texture (if available). Returns true when the sampled
+  // pixel resembles a path color (low green component or red-dominant).
+  isOnPath(tx, tz) {
+    if (!this.pathTexture || !this.pathTexture.image || !this.pathTexture.image.complete) return false;
+
+    // Convert world coords (-32.5..32.5) to UV (0..1)
+    let u = (tx + 32.5) / 65.0;
+    let v = (tz + 32.5) / 65.0;
+    u = Math.min(1, Math.max(0, u));
+    v = Math.min(1, Math.max(0, v));
+
+    const img = this.pathTexture.image;
+    const w = img.width;
+    const h = img.height;
+    const x = Math.floor(u * (w - 1));
+    const y = Math.floor(v * (h - 1));
+
+    // Read pixel using a temporary canvas
+    const canvas = document.createElement('canvas');
+    canvas.width = 1; canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, -x, -y);
+    const pixel = ctx.getImageData(0, 0, 1, 1).data;
+    const r = pixel[0] / 255.0;
+    const g = pixel[1] / 255.0;
+    const b = pixel[2] / 255.0;
+
+    // Heuristic: path textures are typically browner/darker (red-dominant)
+    // and have lower green component than grass. Treat as path if green
+    // channel is relatively low or red is larger than green by margin.
+    if (g < 0.45) return true;
+    if (r > g + 0.08 && r > b) return true;
+    return false;
   }
 
   // --- ELEVATION FIX LOGIC ---
