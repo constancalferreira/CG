@@ -3,8 +3,12 @@ varying vec2 vTextureCoord;
 varying float vHeight;
 uniform sampler2D uSampler;
 void main() {
-  vec4 texColor = texture2D(uSampler, vTextureCoord);
-  float groundGlow = smoothstep(0.0, 0.3, vHeight);
-  texColor.rgb *= mix(0.55, 1.0, groundGlow);
-  gl_FragColor = texColor;
+  vec4 tex = texture2D(uSampler, vTextureCoord);
+  float plankLine = smoothstep(0.46, 0.5, abs(fract(vTextureCoord.x * 12.0) - 0.5));
+  float bleach = smoothstep(0.0, 0.5, vHeight);
+  vec3 red = vec3(0.6, 0.3, 0.2);
+  vec3 base = tex.rgb * red;
+  vec3 weathered = mix(base * 0.7, base * 1.1, bleach);
+  weathered *= 1.0 - plankLine * 0.25;
+  gl_FragColor = vec4(weathered, 1.0);
 }

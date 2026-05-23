@@ -118,11 +118,12 @@ export class MyBarn extends CGFobject {
     this.scene.popMatrix();
     this.scene.pushMatrix();
     this.scene.translate(0, 0, -hd);
-    this.scene.scale(1, 1, -1);
+    this.scene.rotate(Math.PI, 0, 1, 0);
     this.gambrelWall.display();
     this.scene.popMatrix();
 
     this.roofMaterial.apply();
+    this.scene.gl.disable(this.scene.gl.CULL_FACE);
 
     let panels = [
       { x: this.lowerPanelX,  y: this.lowerPanelY,  a: this.lowerPanelAngle,  w: this.lowerPanelWidth },
@@ -140,6 +141,7 @@ export class MyBarn extends CGFobject {
       this.quad.display();
       this.scene.popMatrix();
     }
+    this.scene.gl.enable(this.scene.gl.CULL_FACE);
 
     for (let z of [-3, 0, 3]) {
       this.scene.pushMatrix();
