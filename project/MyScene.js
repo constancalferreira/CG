@@ -12,6 +12,7 @@ import { MyFloor } from "./environment/MyFloor.js";
 import { MyBarn } from "./objects/MyBarn.js";
 import { MyQuad } from "./objects/MyQuad.js";
 import { MyFence } from "./objects/MyFence.js";
+import { MyHay } from "./objects/MyHay.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -42,6 +43,7 @@ export class MyScene extends CGFscene {
     this.barn = new MyBarn(this);
     this.fenceQuad = new MyQuad(this);
     this.fenceSegment = new MyFence(this);
+    this.hay = new MyHay(this);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
     this.floor.initNormalVizBuffers(this.normalVizScale);
@@ -141,6 +143,10 @@ export class MyScene extends CGFscene {
     this.hayAppearance.setDiffuse(0.8, 0.6, 0.2, 1.0);
     this.hayAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
     this.hayAppearance.setShininess(5.0);
+
+    this.hayTexture = new CGFtexture(this, "textures/hay.webp");
+    this.hayAppearance.setTexture(this.hayTexture);
+    this.hayAppearance.setTextureWrap("REPEAT", "REPEAT");
 
     this.fenceMat = new CGFappearance(this);
     this.fenceMat.setAmbient(0.3, 0.25, 0.2, 1.0);
@@ -311,6 +317,38 @@ export class MyScene extends CGFscene {
         this.popMatrix();
       }
     }
+
+    this.hayAppearance.apply();
+
+    let hayPositions = [
+      { x: 13, y: 4, z: -6.5, scale: 1.1, rotY: 0.0 },
+      { x: 13, y: 4, z: -5,   scale: 1.1, rotY: 0.0 },
+      { x: 13, y: 4, z: -3.5, scale: 1.1, rotY: 0.0 },
+      { x: 13, y: 5.3, z: -4.3, scale: 1.1, rotY: 0.0 },
+      { x: 13, y: 5.3, z: -5.8, scale: 1.1, rotY: 0.0 },
+      { x: 13, y: 5.3, z: -5.8, scale: 1.1, rotY: 0.0 }, 
+      { x: 13, y: 6.6, z: -5,   scale: 1.1, rotY: 0.0 },
+    ];
+
+    let groupX = 13.0;
+    let groupZ = -5.0;
+    let globalRotationY = Math.PI / 4; 
+
+    this.pushMatrix();
+    this.translate(groupX, 0, groupZ);
+    this.rotate(globalRotationY, 0, 1, 0);
+    this.translate(-groupX, 0, -groupZ);
+
+    for (let bale of hayPositions) {
+      this.pushMatrix();
+      this.translate(bale.x, bale.y, bale.z);
+      this.rotate(bale.rotY, 0, 1, 0);
+      this.scale(bale.scale, bale.scale, bale.scale);
+      this.hay.display();
+      this.popMatrix();
+    }
+
+    this.popMatrix();
 
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
