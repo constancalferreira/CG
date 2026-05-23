@@ -131,6 +131,12 @@ export class MyScene extends CGFscene {
     this.sunAppearance.setSpecular(0, 0, 0, 1);
     this.sunAppearance.setEmission(1.0, 0.95, 0.7, 1);
     this.sunAppearance.setShininess(5);
+
+    this.hayAppearance = new CGFappearance(this);
+    this.hayAppearance.setAmbient(0.5, 0.35, 0.1, 1.0);
+    this.hayAppearance.setDiffuse(0.8, 0.6, 0.2, 1.0);
+    this.hayAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
+    this.hayAppearance.setShininess(5.0);
   }
 
   lockCameraPositionInside() {
@@ -236,7 +242,7 @@ export class MyScene extends CGFscene {
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
 
     this.pushMatrix();
-    this.translate(0, 3.0, -22.0);
+    this.translate(0, 3.0, -25.0);
     this.rotate(0, 0, 1, 0); 
     this.barn.display();
     this.popMatrix();

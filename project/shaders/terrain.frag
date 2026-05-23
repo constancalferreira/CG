@@ -101,6 +101,18 @@ void main() {
     }
   }
 
+  float distToBarnCircle = length(vWorldXZ - vec2(0.0, -15.0));
+  float barnCircleRadius = 14.0;
+  if (distToBarnCircle < barnCircleRadius) {
+    vec4 pathTex = texture2D(uPathSampler, vWorldXZ * 0.15);
+    vec4 soilTex = texture2D(uDirtSampler, vWorldXZ * 0.15);
+    vec4 circleColor = mix(soilTex, pathTex, 0.4);
+    float circleMask = 1.0 - smoothstep(0.0, barnCircleRadius, distToBarnCircle);
+    float worn = 1.0 - smoothstep(0.0, barnCircleRadius * 0.5, distToBarnCircle);
+    circleColor.rgb *= mix(0.9, 1.0, worn);
+    color = mix(color, circleColor, circleMask);
+  }
+
   float radius = uFloorSize * 0.5;
   if (distFromCenter <= radius) {
     float centerZ = pathZ(vWorldXZ.x, vWorldXZ.y);
