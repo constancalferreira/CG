@@ -7,6 +7,7 @@ import {
   CGFtexture,
 } from "../lib/CGF.js";
 import { MyHalfSphere } from "./environment/MyHalfSphere.js";
+import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
@@ -39,6 +40,7 @@ export class MyScene extends CGFscene {
     // Initialize scene objects
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
+    this.sphere = new MySphere(this, 30, 16);
     this.floor = new MyFloor(this, 128, 65);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
@@ -57,19 +59,41 @@ export class MyScene extends CGFscene {
       uSampler: 0,
       uSampler2: 1,
       uSampler3: 2,
+      uDirtSampler: 3,
+      uPathSampler: 4,
       uFloorSize: 65,
       baseHeightScale: 2.0,
       mountainHeightScale: 5.0,
+      uPatchScale: 2.0,
+      uPatchIntensity: 0.3,
+      uPathWidth: 3.0,
+      uDenseGrassAmount: 0.7,
+      uDeadGrassAmount: 0.3,
     });
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
     this.baseHeightMap = new CGFtexture(this, "textures/terrainMap.jpg");
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap);
+    this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
+    this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
+
+    // Procedural cloud shader
+    this.cloudShader = new CGFshader(
+      this.gl,
+      "shaders/cloud.vert",
+      "shaders/cloud.frag",
+    );
+    let sx = 0.597, sy = 0.696, sz = 0.398;
+    this.cloudShader.setUniformsValues({
+      uTime: 0,
+      uSkyDomeSize: this.skyDomeSize,
+      uSunDirection: [sx, sy, sz],
+    });
+    this.cloudTime = 0.05;
     this.initMaterials();
 
     // Approximate eye-level camera for a standing person inside the dome.
-    this.insideCameraPosition = vec3.fromValues(0, 1.7, 0);
-
+    this.insideCameraPosition = [0, 1.7, 0];
     // Objects connected to MyInterface
     this.displayAxis = true;
     this.displayNormals = false;
@@ -83,7 +107,7 @@ export class MyScene extends CGFscene {
     this.lights[0].enable();
     this.lights[0].update();
 
-    this.sunPosition = [50, 150, 80, 1];
+    this.sunPosition = [0, 25, 10, 1];
     this.lights[1].setPosition(...this.sunPosition);
     this.lights[1].setDiffuse(1.0, 0.9, 0.7, 1.0);
     this.lights[1].setSpecular(1.0, 1.0, 1.0, 1.0);
@@ -97,8 +121,8 @@ export class MyScene extends CGFscene {
       0.4,
       0.1,
       500,
-      vec3.fromValues(15, 15, 15),
-      vec3.fromValues(0, 0, 0),
+      [15, 15, 15],
+      [0, 0, 0]
     );
   }
 
@@ -109,7 +133,7 @@ export class MyScene extends CGFscene {
     this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1.0);
     this.skyAppearance.setShininess(10.0);
     this.skyAppearance.loadTexture("textures/beautiful-cloudscape.jpg");
-    this.skyAppearance.setTextureWrap("REPEAT", "CLAMP_TO_EDGE");
+    this.skyAppearance.setTextureWrap("CLAMP_TO_EDGE", "CLAMP_TO_EDGE");
 
     this.landAppearance = new CGFappearance(this);
     this.landAppearance.setAmbient(1.0, 1.0, 1.0, 1.0);
@@ -140,13 +164,11 @@ export class MyScene extends CGFscene {
     }
 
     this.camera.setPosition(this.insideCameraPosition);
-    this.camera.setTarget(
-      vec3.fromValues(
-        this.insideCameraPosition[0] + dirX,
-        this.insideCameraPosition[1] + dirY,
-        this.insideCameraPosition[2] + dirZ,
-      ),
-    );
+    this.camera.setTarget([
+      this.insideCameraPosition[0] + dirX,
+      this.insideCameraPosition[1] + dirY,
+      this.insideCameraPosition[2] + dirZ
+    ]);
   }
 
   setDefaultAppearance() {
@@ -172,17 +194,6 @@ export class MyScene extends CGFscene {
 
     this.lights[0].update();
     this.lights[1].update();
-
-    this.pushMatrix();
-    this.translate(
-      this.sunPosition[0],
-      this.sunPosition[1],
-      this.sunPosition[2],
-    );
-    this.scale(2, 2, 2);
-    this.sunAppearance.apply();
-    this.halfSphere.display();
-    this.popMatrix();
 
     // Draw axis
     if (this.displayAxis) this.axis.display();
@@ -226,25 +237,53 @@ export class MyScene extends CGFscene {
     this.halfSphere.display();
     this.popMatrix();
 
+    // Procedural cloud layer
+    this.cloudTime += 0.8;
+    this.cloudShader.setUniformsValues({ uTime: this.cloudTime });
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+    this.pushMatrix();
+    this.setActiveShader(this.cloudShader);
+    this.scale(this.skyDomeSize * 0.98, this.skyDomeSize * 0.98, this.skyDomeSize * 0.98);
+    this.halfSphere.display();
+    this.setActiveShader(this.defaultShader);
+    this.popMatrix();
+    this.gl.disable(this.gl.BLEND);
+
     // Terrain with shader
     this.pushMatrix();
     this.setActiveShader(this.terrainShader);
     this.groundTexture.bind(0);
     this.heightMap.bind(1);
     this.baseHeightMap.bind(2);
+    this.dirtTexture.bind(3);
+    this.pathTexture.bind(4);
     this.floor.display();
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
+    // Draw a test rock and the rock set
     this.pushMatrix();
     this.translate(5, 2, 5); // Move it slightly away from the origin
-    this.landAppearance.apply(); // Borrow your ground texture temporarily
+    this.landAppearance.apply(); // Borrow ground appearance temporarily
     this.testRock.display();
     this.popMatrix();
 
     this.pushMatrix();
     this.setDefaultAppearance();
     this.rockSet.display();
+    this.popMatrix();
+
+    // Sun (draw last so it renders on top of the sky dome)
+    this.pushMatrix();
+    this.translate(
+      this.sunPosition[0],
+      this.sunPosition[1],
+      this.sunPosition[2],
+    );
+    this.scale(0.8, 0.8, 0.8);
+    this.sunAppearance.apply();
+    this.sphere.display();
     this.popMatrix();
     // ---- END Primitive drawing section
   }
