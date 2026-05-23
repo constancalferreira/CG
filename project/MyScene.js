@@ -10,6 +10,8 @@ import { MyHalfSphere } from "./environment/MyHalfSphere.js";
 import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
 import { MyBarn } from "./objects/MyBarn.js";
+import { MyQuad } from "./objects/MyQuad.js";
+import { MyFence } from "./objects/MyFence.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -38,6 +40,8 @@ export class MyScene extends CGFscene {
     this.floor = new MyFloor(this, 256, this.skyDomeSize * 2.0);
 
     this.barn = new MyBarn(this);
+    this.fenceQuad = new MyQuad(this);
+    this.fenceSegment = new MyFence(this);
     this.normalVizScale = 0.2;
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
     this.floor.initNormalVizBuffers(this.normalVizScale);
@@ -137,6 +141,15 @@ export class MyScene extends CGFscene {
     this.hayAppearance.setDiffuse(0.8, 0.6, 0.2, 1.0);
     this.hayAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
     this.hayAppearance.setShininess(5.0);
+
+    this.fenceMat = new CGFappearance(this);
+    this.fenceMat.setAmbient(0.3, 0.25, 0.2, 1.0);
+    this.fenceMat.setDiffuse(0.45, 0.4, 0.35, 1.0);
+    this.fenceMat.setSpecular(0.0, 0.0, 0.0, 1.0);
+    this.fenceMat.setShininess(1.0);
+    this.fenceTexture = new CGFtexture(this, "textures/dark_wood.jpg");
+    this.fenceMat.setTexture(this.fenceTexture);
+    this.fenceMat.setTextureWrap("REPEAT", "REPEAT");
   }
 
   lockCameraPositionInside() {
@@ -248,6 +261,56 @@ export class MyScene extends CGFscene {
     this.popMatrix();
 
     this.gl.disable(this.gl.BLEND);
+
+    this.fenceMat.apply();
+    
+    let fenceTracks = [
+      { startX: -5.0, startZ: -19.0, dirX: -1.0, dirZ: 1.15 },
+      { startX:  5.0, startZ: -19.0, dirX:  1.0, dirZ: 1.15 } 
+    ];
+
+    let maxSegments = 15;   
+    let segmentLength = 2.0;
+    
+    for (let track of fenceTracks) {
+      let magnitude = Math.sqrt(track.dirX * track.dirX + track.dirZ * track.dirZ);
+      let stepX = (track.dirX / magnitude) * segmentLength;
+      let stepZ = (track.dirZ / magnitude) * segmentLength;
+      
+      let angle = Math.atan2(-stepZ, stepX);
+
+      for (let i = 0; i < maxSegments; i++) {
+        let px = track.startX + i * stepX;
+        let pz = track.startZ + i * stepZ;
+
+        let dxToEntrance = px - 0.0;
+        let dzToEntrance = pz - (-16.0);
+        let distanceFromBarn = Math.sqrt(dxToEntrance * dxToEntrance + dzToEntrance * dzToEntrance);
+
+        if (distanceFromBarn > 18) {
+            break; 
+        }
+
+        this.pushMatrix();
+        
+        // --- SAMPLING HEIGHT CONTOURS ---
+        // Right now you have a hardcoded vertical offset of 3.0. 
+        // If your floor object exposes a height evaluation calculation, look it up:
+        // let currentGroundHeight = this.floor.getHeight(px, pz);
+        // this.translate(px, currentGroundHeight, pz);
+        this.translate(px, 3.0, pz); 
+        
+        this.rotate(angle, 0, 1, 0);
+        
+        // Retain your unique organic sin-wave twisting so the rails look beautifully old
+        this.rotate(Math.sin(i) * 0.03, 0, 1, 0);
+        
+        // Display our updated single-post segment
+        this.fenceSegment.display();
+        
+        this.popMatrix();
+      }
+    }
 
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
