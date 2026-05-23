@@ -46,8 +46,8 @@ void main() {
     discard;
   }
 
-  // Warped texture coordinates to break up repetition
-  vec2 texCoord = vWorldXZ * 0.15;
+  // Continuous UV tiling matching the dome footprint
+  vec2 texCoord = vTextureCoord * 18.46;
   vec2 warp = vec2(
     noise(vWorldXZ * 0.05 + 12.3),
     noise(vWorldXZ * 0.05 + 45.7)
