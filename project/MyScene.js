@@ -11,10 +11,6 @@ import { MySphere } from "./environment/MySphere.js";
 import { MyFloor } from "./environment/MyFloor.js";
 import { MyBarn } from "./objects/MyBarn.js";
 
-/**
- * MyScene
- * @constructor
- */
 export class MyScene extends CGFscene {
   constructor() {
     super();
@@ -33,7 +29,6 @@ export class MyScene extends CGFscene {
     this.gl.depthFunc(this.gl.LEQUAL);
     this.enableTextures(true);
 
-    // Environment Dimensions
     this.skyDomeSize = 150;
     this.lockCameraInside = false;
 
@@ -47,7 +42,6 @@ export class MyScene extends CGFscene {
     this.halfSphere.initNormalVizBuffers(this.normalVizScale);
     this.floor.initNormalVizBuffers(this.normalVizScale);
 
-    // Terrain shader
     this.terrainShader = new CGFshader(
       this.gl,
       "shaders/terrain.vert",
@@ -65,7 +59,7 @@ export class MyScene extends CGFscene {
       mountainHeightScale: 10.0,
       uPatchIntensity: 0.3,
       uPathWidth: 6.0,
-      uBarnPos: [0, -22.0],
+      uBarnEntrance: [0.0, -16.0],
     });
 
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
@@ -75,7 +69,6 @@ export class MyScene extends CGFscene {
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this._wrapSet = false;
 
-    // Cloud layer shader
     this.cloudShader = new CGFshader(
       this.gl,
       "shaders/cloud.vert",
@@ -198,14 +191,12 @@ export class MyScene extends CGFscene {
     ];
     this.multMatrix(sca);
 
-    // 1. Sky Dome
     this.pushMatrix();
     this.skyAppearance.apply();
     this.scale(this.skyDomeSize, this.skyDomeSize, this.skyDomeSize);
     this.halfSphere.display();
     this.popMatrix();
 
-    // 2. Procedural cloud layer blending
     this.cloudTime += 0.8;
     this.cloudShader.setUniformsValues({ uTime: this.cloudTime });
     this.gl.enable(this.gl.BLEND);
@@ -218,7 +209,6 @@ export class MyScene extends CGFscene {
     this.popMatrix();
     this.gl.disable(this.gl.BLEND);
 
-    // Force REPEAT wrapping once textures are loaded
     if (!this._wrapSet) {
       let gl = this.gl;
       for (let tex of [this.groundTexture, this.dirtTexture]) {
@@ -231,7 +221,6 @@ export class MyScene extends CGFscene {
       this._wrapSet = true;
     }
 
-    // 3. Complete Floor Terrain (Unified Shader Pass)
     this.pushMatrix();
     this.setActiveShader(this.terrainShader);
     this.groundTexture.bind(0);
@@ -243,11 +232,9 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
-    // Alpha Blending configurations for transparent textures
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
 
-    // 4. Barn Model Placement
     this.pushMatrix();
     this.translate(0, 3.0, -22.0);
     this.rotate(0, 0, 1, 0); 
@@ -256,7 +243,6 @@ export class MyScene extends CGFscene {
 
     this.gl.disable(this.gl.BLEND);
 
-    // 5. Sun as a bright full sphere inside the dome
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
     let sunDir = [0, 25 / sunLen, 10 / sunLen];

@@ -11,8 +11,8 @@ varying vec2 vTextureCoord;
 varying vec3 vNormal;
 varying vec2 vWorldXZ;
 
-uniform sampler2D uSampler2; // mountainMap
-uniform sampler2D uSampler3; // terrainMap
+uniform sampler2D uSampler2;
+uniform sampler2D uSampler3;
 
 void main() {
   vTextureCoord = aTextureCoord;
