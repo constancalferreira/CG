@@ -36,6 +36,7 @@ export class MyScene extends CGFscene {
     this.enableTextures(true);
 
     this.skyDomeSize = 150;
+    let fullFloorSize = this.skyDomeSize * 2.0;
     this.lockCameraInside = false;
 
     this.axis = new CGFaxis(this);
@@ -77,7 +78,7 @@ export class MyScene extends CGFscene {
     this.groundTexture = new CGFtexture(this, "textures/terrainTex.jpg");
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
-    this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture);
+    this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this._wrapSet = false;
 
     this.cloudShader = new CGFshader(
@@ -101,14 +102,25 @@ export class MyScene extends CGFscene {
     this.grassShader.setUniformsValues({
       uMountainHeightmap: 1,
       uBaseHeightmap: 2,
-      uFloorSize: 65,
-      baseHeightScale: 2.0,
-      mountainHeightScale: 5.0,
+      uFloorSize: fullFloorSize,
+      baseHeightScale: 4.0,
+      mountainHeightScale: 10.0,
       uWindDirection: [1.0, 0.4],
-      uWindStrength: 0.08,
+      uWindStrength: 0.1,
       uTime: 0,
+      uPathWidth: 6.0,
+      uBarnEntrance: [0.0, -16.0],
     });
-    this.grass = new MyGrass(this, 64, 65, 8, 3.0);
+    this.grassPatches = [];
+    let numPatches = 8;
+    let patchSize = fullFloorSize / numPatches;
+    for (let i = 0; i < numPatches; i++) {
+      for (let j = 0; j < numPatches; j++) {
+        let minX = -this.skyDomeSize + i * patchSize;
+        let minZ = -this.skyDomeSize + j * patchSize;
+        this.grassPatches.push(new MyGrass(this, minX, minZ, patchSize, 20, 15));
+      }
+    }
     this.initMaterials();
 
     this.insideCameraPosition = vec3.fromValues(0, 1.7, 0);
@@ -292,7 +304,9 @@ export class MyScene extends CGFscene {
     this.heightMap.bind(1);
     this.baseHeightMap.bind(2);
     this.gl.disable(this.gl.CULL_FACE);
-    this.grass.display();
+    for (let patch of this.grassPatches) {
+      patch.display();
+    }
     this.gl.enable(this.gl.CULL_FACE);
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
