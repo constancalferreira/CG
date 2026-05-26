@@ -16,6 +16,7 @@ import { MyFence } from "./objects/MyFence.js";
 import { MyHay } from "./objects/MyHay.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
+import { MyFlowerSet } from "./objects/MyFlowerSet.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -79,6 +80,7 @@ export class MyScene extends CGFscene {
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
+    this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
     this._wrapSet = false;
 
     this.cloudShader = new CGFshader(
@@ -322,6 +324,9 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.setDefaultAppearance();
     this.rockSet.display();
+    this.popMatrix();
+    this.pushMatrix();
+    this.flowerSet.display();
     this.popMatrix();
     this.pushMatrix();
     this.translate(0, 3.0, -25.0);
