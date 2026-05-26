@@ -53,6 +53,8 @@ export class MyRockSet extends CGFobject {
   }
 
   isOnPath(tx, tz) {
+    if (this.isOnFallbackPath(tx, tz)) return true;
+
     if (!this.pathTexture || !this.pathTexture.image || !this.pathTexture.image.complete) return false;
 
     let u = (tx + this.floorSize * 0.5) / this.floorSize;
@@ -78,6 +80,71 @@ export class MyRockSet extends CGFobject {
     if (g < 0.45) return true;
     if (r > g + 0.08 && r > b) return true;
     return false;
+  }
+
+  isOnFallbackPath(tx, tz) {
+    if (Math.abs(tx) < 6.0 && tz < -17.0 && tz > -33.0) return true;
+
+    const pathCenterZ = this.pathZ(tx, tz);
+    const distToPath = Math.abs(tz - pathCenterZ);
+    if (distToPath < 1.7) return true;
+
+    const barnRoadZ = this.pathZ(0.0, -16.0);
+    let barnP0 = [0.0, barnRoadZ];
+    barnP0 = [barnP0[0] * 0.85 + 0.0 * 0.15, barnP0[1] * 0.85 + (-16.0) * 0.15];
+    const barnDirX = 0.0 - barnP0[0];
+    const barnDirZ = -16.0 - barnP0[1];
+    const barnLen2 = barnDirX * barnDirX + barnDirZ * barnDirZ;
+
+    if (barnLen2 > 0.0) {
+      let bt = ((tx - barnP0[0]) * barnDirX + (tz - barnP0[1]) * barnDirZ) / barnLen2;
+      bt = Math.min(1, Math.max(0, bt));
+      const tangentLen = Math.sqrt(barnLen2);
+      const tangentX = barnDirX / tangentLen;
+      const tangentZ = barnDirZ / tangentLen;
+      const perpX = -tangentZ;
+      const perpZ = tangentX;
+      const curveOffset = Math.sin(bt * Math.PI) * 1.5;
+      const closestX = barnP0[0] + barnDirX * bt + perpX * curveOffset;
+      const closestZ = barnP0[1] + barnDirZ * bt + perpZ * curveOffset;
+      const distToBarnPath = Math.hypot(tx - closestX, tz - closestZ);
+      if (distToBarnPath < 1.4) return true;
+    }
+
+    const distToBarnCircle = Math.hypot(tx, tz + 15.0);
+    if (distToBarnCircle < 15.0) return true;
+
+    return false;
+  }
+
+  pathZ(x, z) {
+    return this.fbm([x * 0.04, z * 0.02]) * 14.0 - 7.0;
+  }
+
+  random(st) {
+    return (Math.sin(st[0] * 12.9898 + st[1] * 78.233) * 43758.5453123) % 1;
+  }
+
+  noise(p) {
+    const i0 = [Math.floor(p[0]), Math.floor(p[1])];
+    const f = [p[0] - i0[0], p[1] - i0[1]];
+    const smooth = [f[0] * f[0] * (3.0 - 2.0 * f[0]), f[1] * f[1] * (3.0 - 2.0 * f[1])];
+    const a = this.random(i0);
+    const b = this.random([i0[0] + 1.0, i0[1]]);
+    const c = this.random([i0[0], i0[1] + 1.0]);
+    const d = this.random([i0[0] + 1.0, i0[1] + 1.0]);
+    const mixX1 = a + (b - a) * smooth[0];
+    const mixX2 = c + (d - c) * smooth[0];
+    return mixX1 + (mixX2 - mixX1) * smooth[1];
+  }
+
+  fbm(p) {
+    let value = 0.0;
+    value += 0.5000 * this.noise(p);
+    value += 0.2500 * this.noise([p[0] * 2.0, p[1] * 2.0]);
+    value += 0.1250 * this.noise([p[0] * 4.0, p[1] * 4.0]);
+    value += 0.0625 * this.noise([p[0] * 8.0, p[1] * 8.0]);
+    return value;
   }
 
   updateRockHeights() {
