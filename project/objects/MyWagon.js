@@ -88,20 +88,20 @@ export class MyWagon extends CGFobject {
         this.scene.popMatrix();
 
         // 3b. Front Left Wheel
-            this.scene.pushMatrix();
-            this.scene.translate(-1.1, 0, 0); // Relative to the axle center
+        this.scene.pushMatrix();
+        this.scene.translate(-1.1, 0, 0); // Relative to the axle center
         this.scene.rotate(this.wheelAngle, 1, 0, 0); // Articulation: Roll!
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-            this.scene.scale(1, 1, 1);
+        this.scene.scale(1, 1, 1);
         this.wheel.display();
         this.scene.popMatrix();
 
         // 3c. Front Right Wheel
-            this.scene.pushMatrix();
-            this.scene.translate(1.1, 0, 0); // Relative to the axle center
+        this.scene.pushMatrix();
+        this.scene.translate(1.1, 0, 0); // Relative to the axle center
         this.scene.rotate(this.wheelAngle, 1, 0, 0); // Articulation: Roll!
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
-            this.scene.scale(1, 1, 1);
+        this.scene.scale(1, 1, 1);
         this.wheel.display();
         this.scene.popMatrix();
 
