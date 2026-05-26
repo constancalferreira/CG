@@ -13,9 +13,21 @@ export class MyWagon extends CGFobject {
         this.tongue = new MyCylinder(this.scene, 8, 1);
         this.bed = new MyUnitCube(this.scene);
 
-        // 2. Articulation Variables
-        this.wheelAngle = 0;     // Controls the rolling of the wheels
-        this.steeringAngle = 0;  // Controls the turning of the front axle/tongue
+        // 1. Global State Variables
+        this.x = 0;
+        this.y = 0; // Wagon stays on the ground
+        this.z = 0;
+        this.heading = 0; // Wagon's rotation around Y axis (Orientation from Z+)
+        
+        // 2. Kinematics Variables
+        this.speed = 0;
+        this.maxSpeed = 10;
+        this.acceleration = 5;
+        
+        // 3. Articulation Variables
+        this.steeringAngle = 0; // Angle of the front wheels
+        this.maxSteeringAngle = Math.PI / 6; // Limit how much the wheels can turn (30 degrees)
+        this.wheelAngle = 0; // Rolling animation
 
         this.initMaterials();
     }
@@ -37,8 +49,46 @@ export class MyWagon extends CGFobject {
         this.steeringAngle = turnAngle;
     }
 
+    update(deltaTime) {
+        // Convert time to seconds for easier math
+        let dt = deltaTime / 1000; 
+
+        // 1. Apply Steering to Heading (Only turn if the wagon is actually moving)
+        if (this.speed > 0) {
+            // The rate of turning depends on speed and the front wheel steering angle
+            this.heading += this.steeringAngle * this.speed * dt * 0.5; 
+        }
+
+        // 2. Calculate Directional Vector (Orientation from Z+)
+        let dirX = Math.sin(this.heading);
+        let dirZ = Math.cos(this.heading);
+
+        // 3. Update Position
+        this.x += dirX * this.speed * dt;
+        this.z += dirZ * this.speed * dt;
+
+        // 4. Update Wheel Animation (Roll wheels based on distance traveled)
+        this.wheelAngle += this.speed * dt;
+    }
+
+// Helper methods called by keyboard input
+accelerate(val) {
+    this.speed += val;
+    if (this.speed < 0) this.speed = 0; // Forward only!
+    if (this.speed > this.maxSpeed) this.speed = this.maxSpeed;
+}
+
+turn(val) {
+    this.steeringAngle = val;
+}
+
     display() {
         this.scene.pushMatrix();
+
+        // Apply Global Transform (Move the entire wagon)
+        this.scene.translate(this.x, this.y, this.z);
+        this.scene.rotate(this.heading, 0, 1, 0);
+
         this.woodMat.apply();
 
         // --- 1. WAGON BED ---

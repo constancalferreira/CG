@@ -18,6 +18,7 @@ import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
 import { MyWagon } from "./objects/MyWagon.js";
+import { WagonController } from "./controls/WagonController.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -26,6 +27,10 @@ export class MyScene extends CGFscene {
 
   init(application) {
     super.init(application);
+
+    // Keep the application reference and attempt to reference the interface if already set.
+    this.application = application;
+    this.interface = application.interface || null;
 
     this.initCameras();
     this.initLights();
@@ -83,6 +88,7 @@ export class MyScene extends CGFscene {
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
     this.wagon = new MyWagon(this);
+    this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
 
     this.cloudShader = new CGFshader(
@@ -131,6 +137,10 @@ export class MyScene extends CGFscene {
     this.displayAxis = true;
     this.displayNormals = false;
     this.scaleFactor = 1;
+
+    // Enable update loop (period in ms)
+    this.setUpdatePeriod(50);
+    this.lastTime = 0;
   }
 
   initLights() {
@@ -255,6 +265,25 @@ export class MyScene extends CGFscene {
 
     const y = baseBrightness * baseScale + mountainBrightness * mountainScale;
     return y;
+  }
+
+  
+
+  update(t) {
+    // Calculate Delta Time
+    if (this.lastTime === 0) {
+      this.lastTime = t;
+    }
+    let deltaTime = t - this.lastTime;
+    this.lastTime = t;
+
+    // Process Input -> Update Game State
+    if (this.wagonController) this.wagonController.update(deltaTime);
+
+    // Pass deltaTime to the wagon so it calculates physics properly
+    if (this.wagon && this.wagon.update) {
+      this.wagon.update(deltaTime);
+    }
   }
 
   lockCameraPositionInside() {
