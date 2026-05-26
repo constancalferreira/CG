@@ -16,6 +16,9 @@ import { MyFence } from "./objects/MyFence.js";
 import { MyHay } from "./objects/MyHay.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
+import { MyFlowerSet } from "./objects/MyFlowerSet.js";
+import { MyWagon } from "./objects/MyWagon.js";
+import { WagonController } from "./controls/WagonController.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -24,6 +27,10 @@ export class MyScene extends CGFscene {
 
   init(application) {
     super.init(application);
+
+    // Keep the application reference and attempt to reference the interface if already set.
+    this.application = application;
+    this.interface = application.interface || null;
 
     this.initCameras();
     this.initLights();
@@ -79,6 +86,9 @@ export class MyScene extends CGFscene {
     this.dirtTexture = new CGFtexture(this, "textures/soil.jpg");
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
+    this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
+    this.wagon = new MyWagon(this);
+    this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
 
     this.cloudShader = new CGFshader(
@@ -127,6 +137,10 @@ export class MyScene extends CGFscene {
     this.displayAxis = true;
     this.displayNormals = false;
     this.scaleFactor = 1;
+
+    // Enable update loop (period in ms)
+    this.setUpdatePeriod(50);
+    this.lastTime = 0;
   }
 
   initLights() {
@@ -197,6 +211,79 @@ export class MyScene extends CGFscene {
     this.fenceTexture = new CGFtexture(this, "textures/dark_wood.jpg");
     this.fenceMat.setTexture(this.fenceTexture);
     this.fenceMat.setTextureWrap("REPEAT", "REPEAT");
+  }
+
+  // Terrain sampling helpers: read image pixels and compute height at world (x,z)
+  getImageData(texture) {
+    if (!texture || !texture.image) return null;
+    if (texture._imageData) return texture._imageData;
+    const img = texture.image;
+    // Ensure image is loaded
+    if (!img.complete || img.naturalWidth === 0) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    try {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      texture._imageData = data;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getPixelBrightness(imageData, u, v) {
+    if (!imageData) return 0;
+    const w = imageData.width, h = imageData.height;
+    // clamp u,v
+    u = Math.max(0, Math.min(1, u));
+    v = Math.max(0, Math.min(1, v));
+    const x = Math.floor(u * (w - 1));
+    const y = Math.floor((1 - v) * (h - 1));
+    const idx = (y * w + x) * 4;
+    const d = imageData.data;
+    const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+    return (r + g + b) / (3 * 255);
+  }
+
+  getTerrainHeightAt(x, z) {
+    // Map world coords to texture UVs. Floor is centered at origin with size = skyDomeSize*2
+    const floorSize = this.skyDomeSize * 2.0;
+    const u = (x + floorSize / 2) / floorSize;
+    const v = (z + floorSize / 2) / floorSize;
+
+    const baseData = this.getImageData(this.baseHeightMap);
+    const heightData = this.getImageData(this.heightMap);
+
+    const baseBrightness = this.getPixelBrightness(baseData, u, v);
+    const mountainBrightness = this.getPixelBrightness(heightData, u, v);
+
+    const baseScale = 4.0;
+    const mountainScale = 10.0;
+
+    const y = baseBrightness * baseScale + mountainBrightness * mountainScale;
+    return y;
+  }
+
+  
+
+  update(t) {
+    // Calculate Delta Time
+    if (this.lastTime === 0) {
+      this.lastTime = t;
+    }
+    let deltaTime = t - this.lastTime;
+    this.lastTime = t;
+
+    // Process Input -> Update Game State
+    if (this.wagonController) this.wagonController.update(deltaTime);
+
+    // Pass deltaTime to the wagon so it calculates physics properly
+    if (this.wagon && this.wagon.update) {
+      this.wagon.update(deltaTime);
+    }
   }
 
   lockCameraPositionInside() {
@@ -324,9 +411,22 @@ export class MyScene extends CGFscene {
     this.rockSet.display();
     this.popMatrix();
     this.pushMatrix();
+    this.flowerSet.display();
+    this.popMatrix();
+    this.pushMatrix();
     this.translate(0, 3.0, -25.0);
     this.rotate(0, 0, 1, 0);
     this.barn.display();
+    this.popMatrix();
+
+    // Wagon placed in front of the barn (snap to terrain)
+    const wagonX = 0.0, wagonZ = -5.0;
+    let wagonY = this.getTerrainHeightAt(wagonX, wagonZ);
+    if (wagonY === null || isNaN(wagonY)) wagonY = 0.0;
+    wagonY += 0.15; // small vertical offset so wheels sit on surface
+    this.pushMatrix();
+    this.translate(wagonX, wagonY, wagonZ);
+    this.wagon.display();
     this.popMatrix();
 
     this.gl.disable(this.gl.BLEND);

@@ -7,6 +7,7 @@ import { CGFinterface, dat } from "../lib/CGF.js";
 export class MyInterface extends CGFinterface {
   constructor() {
     super();
+    this._keyState = {};
   }
 
   init(application) {
@@ -27,5 +28,17 @@ export class MyInterface extends CGFinterface {
     this.gui.add(this.scene, 'displayNormals').name("Display normals");
 
     return true;
+  }
+
+  processKeyDown(event) {
+    this._keyState[event.code] = true;
+  }
+
+  processKeyUp(event) {
+    this._keyState[event.code] = false;
+  }
+
+  isKeyPressed(code) {
+    return !!this._keyState[code];
   }
 }
