@@ -68,7 +68,14 @@ export class MyWagon extends CGFobject {
         this.z += dirZ * this.speed * dt;
 
         // 4. Update Wheel Animation (Roll wheels based on distance traveled)
-        this.wheelAngle += this.speed * dt;
+            // Wheel rolling: angular displacement = distance / radius
+            // distance = speed * dt
+            const distance = this.speed * dt;
+            if (this.wheel && this.wheel.radius) {
+                this.wheelAngle += distance / this.wheel.radius;
+            } else {
+                this.wheelAngle += distance; // fallback
+            }
     }
 
 // Helper methods called by keyboard input
