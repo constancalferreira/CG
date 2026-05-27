@@ -61,8 +61,8 @@ export class MyTreeLeaves extends CGFobject {
         let current = j * (this.slices + 1) + i;
         let next = current + this.slices + 1;
 
-        this.indices.push(current, next, current + 1);
-        this.indices.push(current + 1, next, next + 1);
+        this.indices.push(current, current + 1, next);
+        this.indices.push(next, current + 1, next + 1);
       }
     }
 
