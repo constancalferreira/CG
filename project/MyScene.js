@@ -89,6 +89,7 @@ export class MyScene extends CGFscene {
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
     this.wagon = new MyWagon(this);
+    this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
     this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
 
@@ -430,13 +431,13 @@ export class MyScene extends CGFscene {
     this.barn.display();
     this.popMatrix();
 
-    // Wagon placed in front of the barn (snap to terrain)
-    const wagonX = -25.0, wagonZ = -5.0;
-    let wagonY = this.getTerrainHeightAt(wagonX, wagonZ);
+    // Wagon — snap to terrain at its current position
+    let wagonY = this.getTerrainHeightAt(this.wagon.x, this.wagon.z);
     if (wagonY === null || isNaN(wagonY)) wagonY = 0.0;
-    wagonY += 0.15; // small vertical offset so wheels sit on surface
+    wagonY += 0.15;
+    this.wagon.y = wagonY;
     this.pushMatrix();
-    this.translate(wagonX, wagonY, wagonZ);
+    this.translate(this.wagon.x, this.wagon.y, this.wagon.z);
     this.wagon.display();
     this.popMatrix();
 

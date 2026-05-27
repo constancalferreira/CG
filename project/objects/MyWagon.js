@@ -2,6 +2,7 @@ import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyCylinder } from './MyCylinder.js';
 import { MyUnitCube } from './MyUnitCube.js';
 import { MyWheel } from './MyWheel.js';
+import { MyHay } from './MyHay.js';
 
 export class MyWagon extends CGFobject {
     constructor(scene) {
@@ -13,21 +14,29 @@ export class MyWagon extends CGFobject {
         this.tongue = new MyCylinder(this.scene, 8, 1);
         this.bed = new MyUnitCube(this.scene);
 
-        // 1. Global State Variables
-        this.x = 0;
+        // 1. Global State Variables (starting position in front of barn)
+        this.x = -25;
         this.y = 0; // Wagon stays on the ground
-        this.z = 0;
+        this.z = -5;
         this.heading = 0; // Wagon's rotation around Y axis (Orientation from Z+)
         
         // 2. Kinematics Variables
         this.speed = 0;
-        this.maxSpeed = 10;
+        this.maxSpeed = 5;
         this.acceleration = 5;
         
         // 3. Articulation Variables
         this.steeringAngle = 0; // Angle of the front wheels
         this.maxSteeringAngle = Math.PI / 6; // Limit how much the wheels can turn (30 degrees)
         this.wheelAngle = 0; // Rolling animation
+
+        this.hayBale = new MyHay(this.scene);
+        this.hayCount = 0;
+        this.maxHay = 5;
+
+        this._getHeight = null;
+        this._prevValidX = -25;
+        this._prevValidZ = -5;
 
         this.initMaterials();
     }
@@ -36,7 +45,12 @@ export class MyWagon extends CGFobject {
         this.woodMat = new CGFappearance(this.scene);
         this.woodMat.setAmbient(0.3, 0.2, 0.1, 1);
         this.woodMat.setDiffuse(0.6, 0.4, 0.2, 1);
-        // (You can map your wood_plank.avif texture here later)
+
+        this.hayMat = new CGFappearance(this.scene);
+        this.hayMat.setAmbient(0.5, 0.35, 0.1, 1.0);
+        this.hayMat.setDiffuse(0.8, 0.6, 0.2, 1.0);
+        this.hayMat.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.hayMat.setShininess(5.0);
     }
 
     setHorses(leftHorse, rightHorse) {
@@ -44,43 +58,72 @@ export class MyWagon extends CGFobject {
         this.rightHorse = rightHorse;
     }
 
-    // This method will be called from your game loop (update function)
-    updateWheels(speed, turnAngle) {
-        // Increment wheel rotation based on speed
-        // (speed / radius) gives a mathematically accurate roll, adjust multiplier as needed
-        this.wheelAngle += speed * 0.1;
-
-        // Set the steering angle directly
-        this.steeringAngle = turnAngle;
+    setGetHeight(fn) {
+        this._getHeight = fn;
     }
 
     update(deltaTime) {
-        // Convert time to seconds for easier math
-        let dt = deltaTime / 1000; 
+        let dt = deltaTime / 1000;
 
-        // 1. Apply Steering to Heading (Only turn if the wagon is actually moving)
+        // 1. Rolling friction (wagon slows down when no keys held — release W to coast to a stop)
         if (this.speed > 0) {
-            // The rate of turning depends on speed and the front wheel steering angle
-            this.heading += this.steeringAngle * this.speed * dt * 0.5; 
+            this.speed *= 0.93;
+            if (this.speed < 0.01) this.speed = 0;
         }
 
-        // 2. Calculate Directional Vector (Orientation from Z+)
+        // 2. Save previous position for collision rollback
+        const prevX = this.x;
+        const prevZ = this.z;
+        const prevHeading = this.heading;
+
+        // 3. Apply Steering to Heading (only turn while moving)
+        if (this.speed > 0) {
+            this.heading += this.steeringAngle * this.speed * dt * 0.5;
+        }
+
+        // 4. Calculate Directional Vector (Orientation from Z+)
         let dirX = Math.sin(this.heading);
         let dirZ = Math.cos(this.heading);
 
-        // 3. Update Position
+        // 5. Update Position
         this.x += dirX * this.speed * dt;
         this.z += dirZ * this.speed * dt;
 
-        // 4. Update Wheel Animation (Roll wheels based on distance traveled)
-            // Wheel rolling: angular displacement = distance / radius
-            // distance = speed * dt
-            const distance = this.speed * dt;
-            if (this.wheel && this.wheel.radius) {
-                this.wheelAngle += distance / this.wheel.radius;
-            } else {
-                this.wheelAngle += distance; // fallback
-            }
+        // 6. Collision detection — reject movement if invalid, with bounce-back
+        if (!this._isPositionValid(this.x, this.z)) {
+            const bounce = 0.3;
+            this.x = prevX - dirX * bounce;
+            this.z = prevZ - dirZ * bounce;
+            this.heading = prevHeading;
+            this.speed = 0;
+        } else {
+            this._prevValidX = this.x;
+            this._prevValidZ = this.z;
+        }
+
+        // 7. Update Wheel Animation
+        const distance = this.speed * dt;
+        if (this.wheel && this.wheel.radius) {
+            this.wheelAngle += distance / this.wheel.radius;
+        } else {
+            this.wheelAngle += distance;
+        }
+    }
+
+    _isPositionValid(x, z) {
+        // Fence / world boundary
+        if (x < -58 || x > 8 || z < -73 || z > 10) return false;
+
+        // Barn exclusion zone: barn at (-25, -25), size 9×12.
+        // The wagon + horses span ~10 units from center in the heading direction,
+        // so expand the barn AABB by that radius so the barn can't clip any part.
+        const wagonRadius = 11.0;
+        const barnCX = -25, barnCZ = -25;
+        const barnHalfW = 4.5, barnHalfD = 6.0;
+        const cx = Math.abs(x - barnCX), cz = Math.abs(z - barnCZ);
+        if (cx < barnHalfW + wagonRadius && cz < barnHalfD + wagonRadius) return false;
+
+        return true;
     }
 
 // Helper methods called by keyboard input
@@ -92,6 +135,14 @@ accelerate(val) {
 
 turn(val) {
     this.steeringAngle = val;
+}
+
+pickupHay() {
+    if (this.hayCount < this.maxHay) this.hayCount++;
+}
+
+dropHay() {
+    if (this.hayCount > 0) this.hayCount--;
 }
 
     display() {
@@ -109,6 +160,26 @@ turn(val) {
         this.scene.scale(2, 0.5, 4);   // Width, Height, Length
         this.bed.display();
         this.scene.popMatrix();
+
+        // --- 1b. HAY BALES on the wagon bed ---
+        if (this.hayCount > 0) {
+            this.hayMat.apply();
+            const hayY = this.wheel.radius * 2 + 0.4;
+            const haySpacing = 0.7;
+            let count = 0;
+            for (let iz = -1; iz <= 1 && count < this.hayCount; iz++) {
+                for (let ix = -1; ix <= 0 && count < this.hayCount; ix++) {
+                    if (ix === -1 && iz === 1) continue;
+                    this.scene.pushMatrix();
+                    this.scene.translate(ix * haySpacing + 0.35, hayY, iz * haySpacing * 0.8);
+                    this.scene.scale(0.7, 0.7, 0.7);
+                    this.hayBale.display();
+                    this.scene.popMatrix();
+                    count++;
+                }
+            }
+            this.woodMat.apply();
+        }
 
         // Temporarily disable face culling so thin wheel geometry is visible from all sides
         const cullFaceWasEnabled = this.scene.gl.isEnabled(this.scene.gl.CULL_FACE);
@@ -141,21 +212,43 @@ turn(val) {
         // Articulation: Steer the whole front assembly!
         this.scene.rotate(this.steeringAngle, 0, 1, 0);
 
-        // 3a. Front Tongue
+        // 3a. Front Tongue (extended to reach the double-tree)
         this.scene.pushMatrix();
-        this.scene.translate(0, 0, 0); // Starts at the axle
-        // Cylinder is drawn along Z, so we just scale it to make it long
-        this.scene.scale(0.1, 0.1, 2.5);
+        this.scene.translate(0, 0, 0);
+        this.scene.scale(0.1, 0.1, 3.5);
         this.tongue.display();
         this.scene.popMatrix();
 
-        // 3b. Horses (hitched to the tongue, inside the steering assembly)
+        // 3a-i. Harness: double-tree crossbar
+        this.scene.pushMatrix();
+        this.scene.translate(0, 0, 3.2);
+        this.scene.scale(1.4, 0.06, 0.08);
+        this.bed.display();
+        this.scene.popMatrix();
+
+        // 3a-ii. Harness: left and right trace shafts
+        const shaftLen = 0.8;
+        this.scene.pushMatrix();
+        this.scene.translate(-0.55, -0.3, 3.2);
+        this.scene.rotate(-0.3, 1, 0, 0);
+        this.scene.scale(0.035, 0.035, shaftLen);
+        this.tongue.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.scene.translate(0.55, -0.3, 3.2);
+        this.scene.rotate(-0.3, 1, 0, 0);
+        this.scene.scale(0.035, 0.035, shaftLen);
+        this.tongue.display();
+        this.scene.popMatrix();
+
+        // 3b. Horses (hitched inside the steering assembly)
         if (this.leftHorse && this.rightHorse) {
             // Model exported from 3ds Max with Z-up → rotate -90° around X maps Z→Y.
             // Head is at negative model-Y, so -model_y faces forward (+Z) automatically.
             const horseScale = 0.05;
-            const horseOffsetZ = 5.0;
-            const horseSpread = 1.0;
+            const horseOffsetZ = 3.5;
+            const horseSpread = 0.7;
             const horseY = -0.8;
             this.scene.pushMatrix();
             this.scene.translate(-horseSpread, horseY, horseOffsetZ);
