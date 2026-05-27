@@ -120,16 +120,16 @@ export class MyFlowerSet extends CGFobject {
   }
 
   isOnFallbackPath(tx, tz) {
-    if (Math.abs(tx) < 6.0 && tz < -17.0 && tz > -33.0) return true;
+    if (Math.abs(tx + 25.0) < 6.0 && tz < -17.0 && tz > -33.0) return true;
 
     const pathCenterZ = this.pathZ(tx, tz);
     const distToPath = Math.abs(tz - pathCenterZ);
     if (distToPath < 1.7) return true;
 
-    const barnRoadZ = this.pathZ(0.0, -16.0);
-    let barnP0 = [0.0, barnRoadZ];
-    barnP0 = [barnP0[0] * 0.85 + 0.0 * 0.15, barnP0[1] * 0.85 + (-16.0) * 0.15];
-    const barnDirX = 0.0 - barnP0[0];
+    const barnRoadZ = this.pathZ(-25.0, -16.0);
+    let barnP0 = [-25.0, barnRoadZ];
+    barnP0 = [barnP0[0] * 0.85 + (-25.0) * 0.15, barnP0[1] * 0.85 + (-16.0) * 0.15];
+    const barnDirX = -25.0 - barnP0[0];
     const barnDirZ = -16.0 - barnP0[1];
     const barnLen2 = barnDirX * barnDirX + barnDirZ * barnDirZ;
 
@@ -148,8 +148,14 @@ export class MyFlowerSet extends CGFobject {
       if (distToBarnPath < 1.4) return true;
     }
 
-    const distToBarnCircle = Math.hypot(tx, tz + 15.0);
+    const distToBarnCircle = Math.hypot(tx + 25.0, tz + 15.0);
     if (distToBarnCircle < 15.0) return true;
+
+    const ewCenterX = this.pathZ(tz, tx) + 25.0;
+    const distToEW = Math.abs(tx - ewCenterX);
+    const ewWidthVar = 0.6 + 0.8 * this.fbm([tz * 0.1, tx * 0.05]);
+    const ewHalf = 14.0 * 0.5 * ewWidthVar;
+    if (distToEW < ewHalf + 0.8) return true;
 
     return false;
   }

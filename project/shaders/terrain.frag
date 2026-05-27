@@ -101,7 +101,7 @@ void main() {
     }
   }
 
-  float distToBarnCircle = length(vWorldXZ - vec2(0.0, -15.0));
+  float distToBarnCircle = length(vWorldXZ - vec2(-25.0, -15.0));
   float barnCircleRadius = 14.0;
   if (distToBarnCircle < barnCircleRadius) {
     vec4 pathTex = texture2D(uPathSampler, vWorldXZ * 0.15);
@@ -131,6 +131,23 @@ void main() {
       pathColor.rgb *= mix(0.8, 1.0, worn);
       color = mix(color, pathColor, pathMask * 0.85);
     }
+  }
+
+  float eastWestCenter = pathZ(vWorldXZ.y, vWorldXZ.x) + 25.0;
+  float distToEW = abs(vWorldXZ.x - eastWestCenter);
+  float ewWidthVar = mix(0.6, 1.4, fbm(vec2(vWorldXZ.y * 0.1, vWorldXZ.x * 0.05)));
+  float ewHalf = uPathWidth * 0.5 * ewWidthVar;
+  if (distToEW < ewHalf) {
+    float u = (vWorldXZ.x - eastWestCenter) / ewHalf * 0.5 + 0.5;
+    float v = vWorldXZ.y * 0.15;
+    vec4 pt = texture2D(uPathSampler, vec2(u, v));
+    vec4 st = texture2D(uDirtSampler, vWorldXZ * 0.15);
+    vec4 pc = mix(st, pt, 0.5);
+    float pm = 1.0 - smoothstep(0.0, ewHalf, distToEW);
+    pm = smoothstep(0.0, 0.4, pm);
+    float wn = 1.0 - smoothstep(0.0, ewHalf * 0.5, distToEW);
+    pc.rgb *= mix(0.8, 1.0, wn);
+    color = mix(color, pc, pm * 0.85);
   }
 
   float hemiMix = n.y * 0.5 + 0.5;

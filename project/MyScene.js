@@ -76,8 +76,8 @@ export class MyScene extends CGFscene {
       baseHeightScale: 4.0,
       mountainHeightScale: 10.0,
       uPatchIntensity: 0.3,
-      uPathWidth: 6.0,
-      uBarnEntrance: [0.0, -16.0],
+      uPathWidth: 14.0,
+      uBarnEntrance: [-25.0, -16.0],
     });
 
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
@@ -118,8 +118,8 @@ export class MyScene extends CGFscene {
       uWindDirection: [1.0, 0.4],
       uWindStrength: 0.1,
       uTime: 0,
-      uPathWidth: 6.0,
-      uBarnEntrance: [0.0, -16.0],
+      uPathWidth: 14.0,
+      uBarnEntrance: [-25.0, -16.0],
     });
     this.grassPatches = [];
     let numPatches = 8;
@@ -414,13 +414,13 @@ export class MyScene extends CGFscene {
     this.flowerSet.display();
     this.popMatrix();
     this.pushMatrix();
-    this.translate(0, 3.0, -25.0);
+    this.translate(-25, 3.0, -25.0);
     this.rotate(0, 0, 1, 0);
     this.barn.display();
     this.popMatrix();
 
     // Wagon placed in front of the barn (snap to terrain)
-    const wagonX = 0.0, wagonZ = -5.0;
+    const wagonX = -25.0, wagonZ = -5.0;
     let wagonY = this.getTerrainHeightAt(wagonX, wagonZ);
     if (wagonY === null || isNaN(wagonY)) wagonY = 0.0;
     wagonY += 0.15; // small vertical offset so wheels sit on surface
@@ -432,21 +432,17 @@ export class MyScene extends CGFscene {
     this.gl.disable(this.gl.BLEND);
 
     this.fenceMat.apply();
-
     let fencePositions = [];
-    let startX = -30.0, endX = 30.0;
+    let startX = -55.0, endX = 5.0;
     let startZ = -70.0, roadZ = -6.0;
     let segmentLength = 2.0;
-
     for (let x = startX; x <= endX; x += segmentLength) {
       fencePositions.push({ px: x, pz: startZ, angle: 0 });
     }
-
     for (let z = startZ; z <= roadZ; z += segmentLength) {
       fencePositions.push({ px: startX, pz: z, angle: Math.PI / 2 });
       fencePositions.push({ px: endX, pz: z, angle: Math.PI / 2 });
     }
-
     for (let f of fencePositions) {
       this.pushMatrix();
       this.translate(f.px, 3.0, f.pz);
@@ -456,6 +452,8 @@ export class MyScene extends CGFscene {
     }
 
     this.hayAppearance.apply();
+    this.pushMatrix();
+    this.translate(-25, 0, 0);
 
     let hayPositions = [
       { x: -10.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
@@ -533,6 +531,7 @@ export class MyScene extends CGFscene {
       this.hay.display();
       this.popMatrix();
     }
+    this.popMatrix();
 
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);
