@@ -18,6 +18,7 @@ import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
 import { MyWagon } from "./objects/MyWagon.js";
+import { MyHorse } from "./objects/MyHorse.js";
 import { WagonController } from "./controls/WagonController.js";
 
 export class MyScene extends CGFscene {
@@ -90,6 +91,16 @@ export class MyScene extends CGFscene {
     this.wagon = new MyWagon(this);
     this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
+
+    // Load horse OBJ model asynchronously
+    fetch("models/horse.obj")
+      .then(r => r.text())
+      .then(text => {
+        let leftHorse = new MyHorse(this, text);
+        let rightHorse = new MyHorse(this, text);
+        this.wagon.setHorses(leftHorse, rightHorse);
+      })
+      .catch(err => console.warn("Failed to load horse.obj:", err));
 
     this.cloudShader = new CGFshader(
       this.gl,

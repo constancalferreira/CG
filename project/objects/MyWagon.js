@@ -39,6 +39,11 @@ export class MyWagon extends CGFobject {
         // (You can map your wood_plank.avif texture here later)
     }
 
+    setHorses(leftHorse, rightHorse) {
+        this.leftHorse = leftHorse;
+        this.rightHorse = rightHorse;
+    }
+
     // This method will be called from your game loop (update function)
     updateWheels(speed, turnAngle) {
         // Increment wheel rotation based on speed
@@ -144,7 +149,29 @@ turn(val) {
         this.tongue.display();
         this.scene.popMatrix();
 
-        // 3b. Front Left Wheel
+        // 3b. Horses (hitched to the tongue, inside the steering assembly)
+        if (this.leftHorse && this.rightHorse) {
+            // Model exported from 3ds Max with Z-up → rotate -90° around X maps Z→Y.
+            // Head is at negative model-Y, so -model_y faces forward (+Z) automatically.
+            const horseScale = 0.05;
+            const horseOffsetZ = 5.0;
+            const horseSpread = 1.0;
+            const horseY = -0.8;
+            this.scene.pushMatrix();
+            this.scene.translate(-horseSpread, horseY, horseOffsetZ);
+            this.scene.scale(horseScale, horseScale, horseScale);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+            this.leftHorse.display();
+            this.scene.popMatrix();
+            this.scene.pushMatrix();
+            this.scene.translate(horseSpread, horseY, horseOffsetZ);
+            this.scene.scale(horseScale, horseScale, horseScale);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+            this.rightHorse.display();
+            this.scene.popMatrix();
+        }
+
+        // 3c. Front Left Wheel
         this.scene.pushMatrix();
         this.scene.translate(-1.1, 0, 0); // Relative to the axle center
         this.scene.rotate(this.wheelAngle, 1, 0, 0); // Articulation: Roll!
@@ -153,7 +180,7 @@ turn(val) {
         this.wheel.display();
         this.scene.popMatrix();
 
-        // 3c. Front Right Wheel
+        // 3d. Front Right Wheel
         this.scene.pushMatrix();
         this.scene.translate(1.1, 0, 0); // Relative to the axle center
         this.scene.rotate(this.wheelAngle, 1, 0, 0); // Articulation: Roll!
