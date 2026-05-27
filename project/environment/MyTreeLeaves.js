@@ -1,7 +1,7 @@
 import { CGFobject } from "../../lib/CGF.js";
 
 /**
- * MyTreeCanopy
+ * MyTreeLeaves
  * @constructor
  * @param scene - Reference to MyScene object
  * @param slices - Number of divisions around the vertical axis
@@ -12,6 +12,12 @@ export class MyTreeLeaves extends CGFobject {
     super(scene);
     this.slices = slices;
     this.stacks = stacks;
+
+    this.freq = 4 + Math.floor(Math.random() * 4);
+    this.amp = 0.12 + Math.random() * 0.1;
+    this.yAmp = 0.05 + Math.random() * 0.05;
+    this.phase = Math.random() * Math.PI * 2;
+
     this.initBuffers();
   }
 
@@ -27,17 +33,16 @@ export class MyTreeLeaves extends CGFobject {
       let y = j / this.stacks;
       let v = 1.0 - y;
 
-      // Radius tapers from 1.0 at base (y=0) to 0.0 at peak (y=1)
       let radius = 1.0 - y;
 
       for (let i = 0; i <= this.slices; i++) {
         let angle = i * deltaAngle;
 
-        // Add random leafy/ruffled noise to the foliage
-        // The noise is larger at the base and shrinks to 0 at the peak
         let foliageNoise = 1.0;
+        let yNoise = 0.0;
         if (y < 1.0) {
-          foliageNoise = 0.85 + Math.random() * 0.3;
+          foliageNoise = 1.0 + this.amp * Math.sin(angle * this.freq + this.phase);
+          yNoise = this.yAmp * Math.cos(angle * this.freq + this.phase) * (1.0 - y);
         }
 
         let cosAng = Math.cos(angle);
@@ -45,12 +50,12 @@ export class MyTreeLeaves extends CGFobject {
 
         let x = cosAng * radius * foliageNoise;
         let z = -sinAng * radius * foliageNoise;
+        let py = y + yNoise;
 
-        // Circular texture coordinate mapping
         let u = 0.5 + 0.5 * cosAng * radius;
         let w = 0.5 - 0.5 * sinAng * radius;
 
-        this.vertices.push(x, y, z);
+        this.vertices.push(x, py, z);
         this.normals.push(cosAng, Math.cos(Math.PI / 4.0), -sinAng);
         this.texCoords.push(u, w);
       }

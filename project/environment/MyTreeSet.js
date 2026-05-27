@@ -13,9 +13,8 @@ export class MyTreeSet extends CGFobject {
     super(scene);
     this.numTrees = numTrees;
     this.floorSize = floorSize;
-    
-    // Slight sink into the terrain to make sure the trunk is firmly rooted
-    this.surfaceOffset = -0.1; 
+
+    this.surfaceOffset = -0.1;
 
     this.trees = [];
     this.heightsCalculated = false;
@@ -25,11 +24,10 @@ export class MyTreeSet extends CGFobject {
 
   generateTrees() {
     for (let i = 0; i < this.numTrees; i++) {
-      // Variations in trunk and canopy dimensions
       let trunkHeight = 1.5 + Math.random() * 1.0;
       let trunkRadius = 0.18 + Math.random() * 0.1;
       let coneHeight = 2.2 + Math.random() * 1.2;
-      let coneRadius = 0.9 + Math.random() * 0.5;
+      let coneRadius = 1.4 + Math.random() * 0.8;
 
       let tree = new MyTree(this.scene, trunkHeight, trunkRadius, coneHeight, coneRadius);
 
@@ -45,7 +43,7 @@ export class MyTreeSet extends CGFobject {
         tz = (Math.random() - 0.5) * this.floorSize;
         attempts++;
       } while (
-        (this.scene.rockSet && this.scene.rockSet.isOnPath(tx, tz) || Math.sqrt(tx * tx + tz * tz) > spawnRange) && 
+        (this.scene.rockSet && this.scene.rockSet.isOnPath(tx, tz) || Math.sqrt(tx * tx + tz * tz) > spawnRange) &&
         attempts < maxAttempts
       );
 
@@ -90,9 +88,9 @@ export class MyTreeSet extends CGFobject {
       this.scene.translate(t.x, t.y, t.z);
       this.scene.rotate(t.rotY, 0, 1, 0);
       this.scene.scale(t.scale, t.scale, t.scale);
-      
+
       t.tree.display();
-      
+
       this.scene.popMatrix();
     }
   }

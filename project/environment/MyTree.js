@@ -12,7 +12,7 @@ import { MyTreeLeaves } from "./MyTreeLeaves.js";
  * @param coneRadius - Radius of the main foliage
  */
 export class MyTree extends CGFobject {
-  constructor(scene, trunkHeight = 2.0, trunkRadius = 0.25, coneHeight = 3.0, coneRadius = 1.2) {
+  constructor(scene, trunkHeight = 2.0, trunkRadius = 0.25, coneHeight = 3.0, coneRadius = 1.7) {
     super(scene);
 
     this.trunkHeight = trunkHeight;
@@ -20,11 +20,9 @@ export class MyTree extends CGFobject {
     this.coneHeight = coneHeight;
     this.coneRadius = coneRadius;
 
-    // Generate random curves/bend offsets for the trunk
     let bendX = (Math.random() - 0.5) * 0.35;
     let bendY = (Math.random() - 0.5) * 0.35;
 
-    // Instantiate custom organic shapes
     this.trunk = new MyTreeTrunk(this.scene, 12, 5, bendX, bendY);
     this.leaves = new MyTreeLeaves(this.scene, 12, 5);
 
@@ -43,7 +41,6 @@ export class MyTree extends CGFobject {
       this.trunkAppearance.setTextureWrap("REPEAT", "REPEAT");
     }
 
-    // Green foliage texture for canopy (reused from scene's ground/terrain texture)
     this.treeAppearance = new CGFappearance(this.scene);
     this.treeAppearance.setAmbient(0.1, 0.35, 0.1, 1.0);
     this.treeAppearance.setDiffuse(0.2, 0.55, 0.2, 1.0);
@@ -56,7 +53,6 @@ export class MyTree extends CGFobject {
   }
 
   display() {
-    // 1. Draw trunk (rotates -90 degrees around X to stand vertically)
     this.scene.pushMatrix();
     this.trunkAppearance.apply();
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
@@ -64,15 +60,12 @@ export class MyTree extends CGFobject {
     this.trunk.display();
     this.scene.popMatrix();
 
-    // 2. Draw leaves (stacked ruffled cones pointing along Y axis)
     this.treeAppearance.apply();
 
-    // Draw 3 layers of cones for a classic organic tree / pine tree look
     let numLayers = 3;
     for (let i = 0; i < numLayers; i++) {
       this.scene.pushMatrix();
 
-      // Calculate scale and translation for each stacked layer
       let scaleH = this.coneHeight * (1.0 - i * 0.15);
       let scaleR = this.coneRadius * (1.0 - i * 0.2);
       let yOffset = this.trunkHeight + (i * this.coneHeight * 0.25);

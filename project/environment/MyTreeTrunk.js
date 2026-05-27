@@ -30,20 +30,18 @@ export class MyTreeTrunk extends CGFobject {
     for (let j = 0; j <= this.stacks; j++) {
       let z = j / this.stacks;
       let v = 1.0 - z;
-      
-      // Taper: Trunk is wider at the base (z=0) and narrower at the top (z=1)
-      let taper = 1.0 - z * 0.6;
-      
+
+      let taper = 1.0 - z * 0.65;
+
       // Curve: Quadratic displacement along height (z)
       let bx = this.bendX * z * z;
       let by = this.bendY * z * z;
 
       for (let i = 0; i <= this.slices; i++) {
         let angle = i * deltaAngle;
-        
-        // Add subtle organic bark roughness
-        let barkNoise = 0.95 + Math.random() * 0.1;
-        
+
+        let barkNoise = 0.97 + 0.03 * Math.sin(angle * 8);
+
         let x = Math.cos(angle) * taper * barkNoise + bx;
         let y = Math.sin(angle) * taper * barkNoise + by;
         let u = i / this.slices;

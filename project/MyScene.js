@@ -269,7 +269,7 @@ export class MyScene extends CGFscene {
     return y;
   }
 
-  
+
 
   update(t) {
     // Calculate Delta Time
