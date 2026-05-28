@@ -78,7 +78,7 @@ export class MyScene extends CGFscene {
       mountainHeightScale: 10.0,
       uPatchIntensity: 0.3,
       uPathWidth: 14.0,
-      uBarnEntrance: [-25.0, -16.0],
+      uBarnEntrance: [-35.0, -41.0],
     });
 
     this.heightMap = new CGFtexture(this, "textures/mountainMap.png");
@@ -92,6 +92,24 @@ export class MyScene extends CGFscene {
     this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
     this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
+
+    this.hayPickups = [
+        { x: 40, z: -10, collected: false },
+        { x: 55, z: -15, collected: false },
+        { x: 70, z: -12, collected: false },
+        { x: 85, z: -18, collected: false },
+        { x: 45, z: -30, collected: false },
+        { x: 60, z: -35, collected: false },
+        { x: 75, z: -28, collected: false },
+        { x: 50, z: -50, collected: false },
+        { x: 65, z: -55, collected: false },
+        { x: 80, z: -45, collected: false },
+        { x: 38, z: -65, collected: false },
+        { x: 55, z: -70, collected: false },
+        { x: 70, z: -75, collected: false },
+        { x: 85, z: -80, collected: false },
+        { x: 45, z: -85, collected: false },
+    ];
 
     // Load horse OBJ model asynchronously
     fetch("models/horse.obj")
@@ -131,7 +149,7 @@ export class MyScene extends CGFscene {
       uWindStrength: 0.1,
       uTime: 0,
       uPathWidth: 14.0,
-      uBarnEntrance: [-25.0, -16.0],
+      uBarnEntrance: [-35.0, -41.0],
     });
     this.grassPatches = [];
     let numPatches = 8;
@@ -426,7 +444,7 @@ export class MyScene extends CGFscene {
     this.flowerSet.display();
     this.popMatrix();
     this.pushMatrix();
-    this.translate(-25, 3.0, -25.0);
+    this.translate(-35, 3.0, -50.0);
     this.rotate(0, 0, 1, 0);
     this.barn.display();
     this.popMatrix();
@@ -445,8 +463,8 @@ export class MyScene extends CGFscene {
 
     this.fenceMat.apply();
     let fencePositions = [];
-    let startX = -55.0, endX = 5.0;
-    let startZ = -70.0, roadZ = -6.0;
+    let startX = -70.0, endX = 5.0;
+    let startZ = -90.0, roadZ = -6.0;
     let segmentLength = 2.0;
     for (let x = startX; x <= endX; x += segmentLength) {
       fencePositions.push({ px: x, pz: startZ, angle: 0 });
@@ -465,74 +483,74 @@ export class MyScene extends CGFscene {
 
     this.hayAppearance.apply();
     this.pushMatrix();
-    this.translate(-25, 0, 0);
+    this.translate(-35, 0, 0);
 
     let hayPositions = [
-      { x: -10.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -5.5, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -9.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -6.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 7.9, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -10.0, y: 4.0, z:-44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 4.0, z: -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 4.0, z: -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5, y: 4.0, z: -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z:-44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z:-44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z:-44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 6.6, z: -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 6.6, z: -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z:-44,  scale: 1.1, rotY: Math.PI / 2 },
 
-      { x: -10.0, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -5.5, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -9.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -6.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 7.9, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -10.0, y: 4.0, z:-46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 4.0, z: -46,scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 4.0, z: -46,scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5, y: 4.0, z: -46,scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z:-46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z:-46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z:-46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 6.6, z: -46,scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 6.6, z: -46,scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z:-46, scale: 1.1, rotY: Math.PI / 2 },
 
-      { x: -10.0, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -5.5, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -9.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -6.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -8.5, y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.0, y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: -7.75, y: 7.9, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -10.0, y: 4.0, z:-48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 4.0, z: -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 4.0, z: -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -5.5, y: 4.0, z: -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -9.25, y: 5.3, z:-48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 5.3, z:-48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -6.25, y: 5.3, z:-48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: -8.5, y: 6.6, z: -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.0, y: 6.6, z: -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: -7.75, y: 7.9, z:-48,  scale: 1.1, rotY: Math.PI / 2 },
 
-      { x: 5.5, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 10.0, y: 4.0, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 6.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 9.25, y: 5.3, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 6.6, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 7.9, z: -19.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 5.5, y: 4.0, z:  -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 4.0, z:  -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 4.0, z:  -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0, y: 4.0, z: -44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25, y: 5.3, z: -44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 5.3, z: -44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25, y: 5.3, z: -44,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 6.6, z:  -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 6.6, z:  -44, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 7.9, z: -44,  scale: 1.1, rotY: Math.PI / 2 },
 
-      { x: 5.5, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 10.0, y: 4.0, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 6.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 9.25, y: 5.3, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 6.6, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 7.9, z: -21.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 5.5, y: 4.0, z:  -46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 4.0, z:  -46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 4.0, z:  -46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0, y: 4.0, z: -46,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25, y: 5.3, z: -46,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 5.3, z: -46,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25, y: 5.3, z: -46,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 6.6, z:  -46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 6.6, z:  -46, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 7.9, z: -46,  scale: 1.1, rotY: Math.PI / 2 },
 
-      { x: 5.5, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 10.0, y: 4.0, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 6.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 9.25, y: 5.3, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.0, y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 8.5, y: 6.6, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
-      { x: 7.75, y: 7.9, z: -23.5, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 5.5, y: 4.0, z:  -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 4.0, z:  -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 4.0, z:  -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 10.0, y: 4.0, z: -48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 6.25, y: 5.3, z: -48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 5.3, z: -48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 9.25, y: 5.3, z: -48,  scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.0, y: 6.6, z:  -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 8.5, y: 6.6, z:  -48, scale: 1.1, rotY: Math.PI / 2 },
+      { x: 7.75, y: 7.9, z: -48,  scale: 1.1, rotY: Math.PI / 2 },
     ];
 
     for (let bale of hayPositions) {
@@ -543,6 +561,18 @@ export class MyScene extends CGFscene {
       this.hay.display();
       this.popMatrix();
     }
+
+    for (let p of this.hayPickups) {
+      if (p.collected) continue;
+      let py = this.getTerrainHeightAt(p.x, p.z);
+      if (py === null || isNaN(py)) py = 0;
+      this.pushMatrix();
+      this.translate(p.x - (-25), py + 1.0, p.z);
+      this.scale(0.9, 0.9, 0.9);
+      this.hay.display();
+      this.popMatrix();
+    }
+
     this.popMatrix();
 
     let sunDist = this.skyDomeSize * 0.92;

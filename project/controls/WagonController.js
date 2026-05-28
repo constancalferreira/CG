@@ -3,7 +3,7 @@ export class WagonController {
     this.scene = scene;
     this.wagon = wagon;
     this.iface = iface || null;
-    this.accelFactor = 0.07;
+    this.accelFactor = 0.05;
     this._prevP = false;
     this._prevL = false;
   }
@@ -30,9 +30,31 @@ export class WagonController {
     if (iface.isKeyPressed('KeyD')) steer = this.wagon ? -this.wagon.maxSteeringAngle : 0;
     if (this.wagon.turn) this.wagon.turn(steer);
 
-    // Hay pickup/drop (edge-triggered: once per press)
+    // Hay pickup (edge-triggered: once per press, requires proximity)
     const pDown = iface.isKeyPressed('KeyP');
-    if (pDown && !this._prevP && this.wagon.pickupHay) this.wagon.pickupHay();
+    if (pDown && !this._prevP) {
+      const pickups = this.scene.hayPickups;
+      if (pickups) {
+        let nearest = null;
+        let minDist = 4.0;
+        for (let p of pickups) {
+          if (p.collected) continue;
+          let dx = this.wagon.x - p.x;
+          let dz = this.wagon.z - p.z;
+          let dist = Math.sqrt(dx * dx + dz * dz);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = p;
+          }
+        }
+        if (nearest) {
+          nearest.collected = true;
+          if (this.wagon.pickupHay) this.wagon.pickupHay();
+        }
+      } else {
+        if (this.wagon.pickupHay) this.wagon.pickupHay();
+      }
+    }
     this._prevP = pDown;
 
     const lDown = iface.isKeyPressed('KeyL');

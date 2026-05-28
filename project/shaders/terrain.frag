@@ -101,7 +101,7 @@ void main() {
     }
   }
 
-  float distToBarnCircle = length(vWorldXZ - vec2(-25.0, -15.0));
+    float distToBarnCircle = length(vWorldXZ - vec2(-35.0, -40.0));
   float barnCircleRadius = 14.0;
   if (distToBarnCircle < barnCircleRadius) {
     vec4 pathTex = texture2D(uPathSampler, vWorldXZ * 0.15);

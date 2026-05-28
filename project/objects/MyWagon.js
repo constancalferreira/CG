@@ -15,14 +15,14 @@ export class MyWagon extends CGFobject {
         this.bed = new MyUnitCube(this.scene);
 
         // 1. Global State Variables (starting position in front of barn)
-        this.x = -25;
+        this.x = -2;
         this.y = 0; // Wagon stays on the ground
-        this.z = -5;
+        this.z = -35;
         this.heading = 0; // Wagon's rotation around Y axis (Orientation from Z+)
         
         // 2. Kinematics Variables
         this.speed = 0;
-        this.maxSpeed = 5;
+        this.maxSpeed = 3;
         this.acceleration = 5;
         
         // 3. Articulation Variables
@@ -35,8 +35,6 @@ export class MyWagon extends CGFobject {
         this.maxHay = 5;
 
         this._getHeight = null;
-        this._prevValidX = -25;
-        this._prevValidZ = -5;
 
         this.initMaterials();
     }
@@ -71,59 +69,26 @@ export class MyWagon extends CGFobject {
             if (this.speed < 0.01) this.speed = 0;
         }
 
-        // 2. Save previous position for collision rollback
-        const prevX = this.x;
-        const prevZ = this.z;
-        const prevHeading = this.heading;
-
-        // 3. Apply Steering to Heading (only turn while moving)
+        // 2. Apply Steering to Heading (only turn while moving)
         if (this.speed > 0) {
             this.heading += this.steeringAngle * this.speed * dt * 0.5;
         }
 
-        // 4. Calculate Directional Vector (Orientation from Z+)
+        // 3. Calculate Directional Vector (Orientation from Z+)
         let dirX = Math.sin(this.heading);
         let dirZ = Math.cos(this.heading);
 
-        // 5. Update Position
+        // 4. Update Position
         this.x += dirX * this.speed * dt;
         this.z += dirZ * this.speed * dt;
 
-        // 6. Collision detection — reject movement if invalid, with bounce-back
-        if (!this._isPositionValid(this.x, this.z)) {
-            const bounce = 0.3;
-            this.x = prevX - dirX * bounce;
-            this.z = prevZ - dirZ * bounce;
-            this.heading = prevHeading;
-            this.speed = 0;
-        } else {
-            this._prevValidX = this.x;
-            this._prevValidZ = this.z;
-        }
-
-        // 7. Update Wheel Animation
+        // 5. Update Wheel Animation
         const distance = this.speed * dt;
         if (this.wheel && this.wheel.radius) {
             this.wheelAngle += distance / this.wheel.radius;
         } else {
             this.wheelAngle += distance;
         }
-    }
-
-    _isPositionValid(x, z) {
-        // Fence / world boundary
-        if (x < -58 || x > 8 || z < -73 || z > 10) return false;
-
-        // Barn exclusion zone: barn at (-25, -25), size 9×12.
-        // The wagon + horses span ~10 units from center in the heading direction,
-        // so expand the barn AABB by that radius so the barn can't clip any part.
-        const wagonRadius = 11.0;
-        const barnCX = -25, barnCZ = -25;
-        const barnHalfW = 4.5, barnHalfD = 6.0;
-        const cx = Math.abs(x - barnCX), cz = Math.abs(z - barnCZ);
-        if (cx < barnHalfW + wagonRadius && cz < barnHalfD + wagonRadius) return false;
-
-        return true;
     }
 
 // Helper methods called by keyboard input
