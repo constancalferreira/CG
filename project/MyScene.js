@@ -17,6 +17,7 @@ import { MyHay } from "./objects/MyHay.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
+import { MyTreeSet } from "./environment/MyTreeSet.js";
 import { MyWagon } from "./objects/MyWagon.js";
 import { WagonController } from "./controls/WagonController.js";
 
@@ -87,6 +88,7 @@ export class MyScene extends CGFscene {
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
+    this.treeSet = new MyTreeSet(this, 60, fullFloorSize);
     this.wagon = new MyWagon(this);
     this.wagonController = new WagonController(this, this.wagon, this.interface || null);
     this._wrapSet = false;
@@ -267,7 +269,7 @@ export class MyScene extends CGFscene {
     return y;
   }
 
-  
+
 
   update(t) {
     // Calculate Delta Time
@@ -412,6 +414,9 @@ export class MyScene extends CGFscene {
     this.popMatrix();
     this.pushMatrix();
     this.flowerSet.display();
+    this.popMatrix();
+    this.pushMatrix();
+    this.treeSet.display();
     this.popMatrix();
     this.pushMatrix();
     this.translate(0, 3.0, -25.0);
