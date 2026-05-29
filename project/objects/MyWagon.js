@@ -16,7 +16,7 @@ export class MyWagon extends CGFobject {
 
         // 1. Global State Variables (starting position in front of barn)
         this.x = -2;
-        this.y = 0; // Wagon stays on the ground
+        this.y = 3; // Wagon stays on the ground
         this.z = -35;
         this.heading = 0; // Wagon's rotation around Y axis (Orientation from Z+)
         

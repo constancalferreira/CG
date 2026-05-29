@@ -94,6 +94,11 @@ export class MyScene extends CGFscene {
     this._wrapSet = false;
 
     this.hayPickups = [
+        // Near the barn — for testing
+        { x: -10, z: -30, collected: false },
+        { x:   5, z: -40, collected: false },
+        { x: -20, z: -55, collected: false },
+        // East field
         { x: 40, z: -10, collected: false },
         { x: 55, z: -15, collected: false },
         { x: 70, z: -12, collected: false },
@@ -455,7 +460,6 @@ export class MyScene extends CGFscene {
     wagonY += 0.15;
     this.wagon.y = wagonY;
     this.pushMatrix();
-    this.translate(this.wagon.x, this.wagon.y, this.wagon.z);
     this.wagon.display();
     this.popMatrix();
 

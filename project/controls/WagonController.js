@@ -36,7 +36,7 @@ export class WagonController {
       const pickups = this.scene.hayPickups;
       if (pickups) {
         let nearest = null;
-        let minDist = 4.0;
+        let minDist = 15.0;
         for (let p of pickups) {
           if (p.collected) continue;
           let dx = this.wagon.x - p.x;
@@ -50,6 +50,9 @@ export class WagonController {
         if (nearest) {
           nearest.collected = true;
           if (this.wagon.pickupHay) this.wagon.pickupHay();
+          console.log("Hay picked up! Count:", this.wagon.hayCount);
+        } else {
+          console.log("No hay pile nearby (closest is", Math.round(minDist), "units away)");
         }
       } else {
         if (this.wagon.pickupHay) this.wagon.pickupHay();
@@ -58,7 +61,19 @@ export class WagonController {
     this._prevP = pDown;
 
     const lDown = iface.isKeyPressed('KeyL');
-    if (lDown && !this._prevL && this.wagon.dropHay) this.wagon.dropHay();
+    if (lDown && !this._prevL) {
+      if (this.wagon.dropHay) {
+        this.wagon.dropHay();
+        if (this.scene.hayPickups) {
+          this.scene.hayPickups.push({
+            x: this.wagon.x,
+            z: this.wagon.z,
+            collected: false,
+          });
+          console.log("Hay dropped on ground! Total pickups:", this.scene.hayPickups.length);
+        }
+      }
+    }
     this._prevL = lDown;
   }
 }
