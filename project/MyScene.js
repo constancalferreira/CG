@@ -168,6 +168,15 @@ export class MyScene extends CGFscene {
     }
     this.initMaterials();
 
+    // Floating label textures and quads
+    this.labelQuad = new MyQuad(this);
+    this._pickupLabelTex = this._makeLabel('PICK ME UP', '#ffd700');
+    this._dropLabelTex = this._makeLabel('DROP OFF', '#4f4');
+    this._labelApp = new CGFappearance(this);
+    this._labelApp.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
+    this._labelApp.setAmbient(1, 1, 1, 1);
+    this._labelApp.setDiffuse(1, 1, 1, 1);
+
     this.insideCameraPosition = vec3.fromValues(0, 1.7, 0);
     this.displayAxis = true;
     this.displayNormals = false;
@@ -246,6 +255,48 @@ export class MyScene extends CGFscene {
     this.fenceTexture = new CGFtexture(this, "textures/dark_wood.jpg");
     this.fenceMat.setTexture(this.fenceTexture);
     this.fenceMat.setTextureWrap("REPEAT", "REPEAT");
+  }
+
+  _makeLabel(text, color) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1024;
+    canvas.height = 320;
+
+    ctx.fillStyle = '#8B7355';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < 10; i++) {
+      ctx.strokeStyle = 'rgba(60,40,25,0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let y = Math.random() * canvas.height;
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= canvas.width; x += 30) {
+        ctx.lineTo(x, y + (Math.random() - 0.5) * 5);
+      }
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#5C4033';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+
+    ctx.strokeStyle = '#3A271D';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+    ctx.font = 'bold 130px "Times New Roman", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 5;
+    ctx.strokeText(text, canvas.width / 2, canvas.height / 2 + 4);
+    ctx.fillStyle = color;
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 4);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    return new CGFtexture(this, dataUrl);
   }
 
   // Terrain sampling helpers: read image pixels and compute height at world (x,z)
@@ -407,6 +458,7 @@ export class MyScene extends CGFscene {
       this._wrapSet = true;
     }
 
+    this.terrainShader.setUniformsValues({ uWagonPos: [this.wagon.x, this.wagon.z], uWagonHay: this.wagon.hayCount });
     this.pushMatrix();
     this.setActiveShader(this.terrainShader);
     this.groundTexture.bind(0);
@@ -570,14 +622,73 @@ export class MyScene extends CGFscene {
       if (p.collected) continue;
       let py = this.getTerrainHeightAt(p.x, p.z);
       if (py === null || isNaN(py)) py = 0;
+
+      // Check if wagon is close enough to pick up
+      let dx = this.wagon.x - p.x;
+      let dz = this.wagon.z - p.z;
+      let nearby = (dx * dx + dz * dz) < 225.0; // 15^2
+
       this.pushMatrix();
-      this.translate(p.x - (-25), py + 1.0, p.z);
-      this.scale(0.9, 0.9, 0.9);
+      this.translate(p.x + 35, py + 1.0, p.z);
+      this.scale(nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9);
+      if (nearby) {
+        this.hayAppearance.setEmission(0.4, 0.3, 0.1, 1);
+        this.hayAppearance.apply();
+      }
       this.hay.display();
+      if (nearby) {
+        this.hayAppearance.setEmission(0, 0, 0, 1);
+        this.hayAppearance.apply();
+      }
       this.popMatrix();
     }
 
     this.popMatrix();
+
+    // Pickup and dropoff labels
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+
+    if (this.hayPickups) {
+      let target = null;
+      for (let p of this.hayPickups) {
+        if (p.collected) continue;
+        target = p;
+        break;
+      }
+      if (target) {
+        let py = this.getTerrainHeightAt(target.x, target.z);
+        if (py === null || isNaN(py)) py = 0;
+
+        this.pushMatrix();
+        this.translate(target.x, py + 4.0, target.z);
+
+        let cam = this.camera;
+        let dx = cam.position[0] - target.x;
+        let dz = cam.position[2] - target.z;
+        this.rotate(Math.atan2(dx, dz), 0, 1, 0);
+
+        this._labelApp.setTexture(this._pickupLabelTex);
+        this._labelApp.apply();
+        this.scale(5, 1.5, 1);
+        this.labelQuad.display();
+        this.popMatrix();
+      }
+    }
+
+    this.pushMatrix();
+    this.translate(-35, 8, -41);
+    let cam2 = this.camera;
+    let dx2 = cam2.position[0] - (-35);
+    let dz2 = cam2.position[2] - (-41);
+    this.rotate(Math.atan2(dx2, dz2), 0, 1, 0);
+    this._labelApp.setTexture(this._dropLabelTex);
+    this._labelApp.apply();
+    this.scale(5, 1.5, 1);
+    this.labelQuad.display();
+    this.popMatrix();
+
+    this.gl.disable(this.gl.BLEND);
 
     let sunDist = this.skyDomeSize * 0.92;
     let sunLen = Math.sqrt(0 + 25 * 25 + 10 * 10);

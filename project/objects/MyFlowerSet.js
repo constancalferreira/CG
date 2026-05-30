@@ -149,7 +149,7 @@ export class MyFlowerSet extends CGFobject {
     }
 
     const distToBarnCircle = Math.hypot(tx + 35.0, tz + 40.0);
-    if (distToBarnCircle < 15.0) return true;
+    if (distToBarnCircle < 20.0) return true;
 
     const ewCenterX = this.pathZ(tz, tx) + 25.0;
     const distToEW = Math.abs(tx - ewCenterX);

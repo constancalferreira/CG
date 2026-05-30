@@ -9,6 +9,8 @@ uniform float uFloorSize;
 uniform float uPatchIntensity;
 uniform float uPathWidth;
 uniform vec2 uBarnEntrance;
+uniform vec2 uWagonPos;
+uniform float uWagonHay;
 
 float random(vec2 st) {
   return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
@@ -102,7 +104,7 @@ void main() {
   }
 
     float distToBarnCircle = length(vWorldXZ - vec2(-35.0, -40.0));
-  float barnCircleRadius = 14.0;
+  float barnCircleRadius = 20.0;
   if (distToBarnCircle < barnCircleRadius) {
     vec4 pathTex = texture2D(uPathSampler, vWorldXZ * 0.15);
     vec4 soilTex = texture2D(uDirtSampler, vWorldXZ * 0.15);
@@ -111,6 +113,14 @@ void main() {
     float worn = 1.0 - smoothstep(0.0, barnCircleRadius * 0.5, distToBarnCircle);
     circleColor.rgb *= mix(0.9, 1.0, worn);
     color = mix(color, circleColor, circleMask);
+
+    // Highlight when wagon is inside the circle
+    float wagonDist = length(uWagonPos - vec2(-35.0, -40.0));
+    if (wagonDist < barnCircleRadius) {
+      float ring = 1.0 - smoothstep(0.8, 1.0, distToBarnCircle / barnCircleRadius);
+      vec3 highlightColor = uWagonHay > 0.5 ? vec3(0.3, 1.0, 0.4) : vec3(1.0, 0.85, 0.3);
+      color.rgb = mix(color.rgb, highlightColor, ring * 0.5);
+    }
   }
 
   float radius = uFloorSize * 0.5;

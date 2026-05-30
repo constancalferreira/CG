@@ -98,7 +98,7 @@ void main() {
 
   // 5. Barn Circle
   float distToBarnCircle = length(worldXZ - vec2(-35.0, -40.0));
-  if (distToBarnCircle < 15.0) skip = true;
+  if (distToBarnCircle < 20.0) skip = true;
 
   float ewCenter = pathZ(wz, wx) + 25.0;
   float distToEW2 = abs(wx - ewCenter);
