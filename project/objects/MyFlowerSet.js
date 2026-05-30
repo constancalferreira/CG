@@ -15,7 +15,6 @@ export class MyFlowerSet extends CGFobject {
     this.flowers = [];
     this.heightsCalculated = false;
 
-    // Variation Thresholds 
     this.baseStemHeight = 1.5;
     this.stemHeightVariation = 0.8; // Will vary between 1.5 - 0.8 and 1.5 + 0.8
 
@@ -30,7 +29,6 @@ export class MyFlowerSet extends CGFobject {
   }
 
   initColors() {
-    // Define a palette of color appearances for the "Color variation" requirement
     const colorValues = [
       [0.8, 0.2, 0.2], // Red
       [0.2, 0.4, 0.8], // Blue
@@ -51,19 +49,14 @@ export class MyFlowerSet extends CGFobject {
 
   generateFlowers() {
     for (let i = 0; i < this.numFlowers; i++) {
-      // 1. Calculate parameters based on thresholds
       let stemHeight = this.baseStemHeight + (Math.random() * 2 - 1) * this.stemHeightVariation;
       let numPetals = this.basePetals + Math.floor((Math.random() * 2 - 1) * this.petalVariation);
       let numLeaves = this.baseLeaves + Math.floor((Math.random() * 2 - 1) * this.leafVariation);
 
-      // Color Variation
       let appearanceIndex = Math.floor(Math.random() * this.petalAppearances.length);
       let appearance = this.petalAppearances[appearanceIndex];
 
-      // Instantiate flower
       let flower = new MyFlower(this.scene, stemHeight, numPetals, numLeaves, appearance);
-
-      // 2. Uniform placement across the terrain, rejecting path positions.
       let tx = 0;
       let tz = 0;
       let attempts = 0;
@@ -75,7 +68,7 @@ export class MyFlowerSet extends CGFobject {
       } while (this.isOnPath(tx, tz) && attempts < maxAttempts);
 
       let rotY = Math.random() * Math.PI * 2;
-      let globalScale = 0.3 + Math.random() * 0.25; // Smaller flowers
+      let globalScale = 0.3 + Math.random() * 0.25;
 
       this.flowers.push({
         flower: flower,
@@ -120,17 +113,17 @@ export class MyFlowerSet extends CGFobject {
   }
 
   isOnFallbackPath(tx, tz) {
-    if (Math.abs(tx) < 6.0 && tz < -17.0 && tz > -33.0) return true;
+    if (Math.abs(tx + 35.0) < 6.0 && tz < -42.0 && tz > -58.0) return true;
 
     const pathCenterZ = this.pathZ(tx, tz);
     const distToPath = Math.abs(tz - pathCenterZ);
     if (distToPath < 1.7) return true;
 
-    const barnRoadZ = this.pathZ(0.0, -16.0);
-    let barnP0 = [0.0, barnRoadZ];
-    barnP0 = [barnP0[0] * 0.85 + 0.0 * 0.15, barnP0[1] * 0.85 + (-16.0) * 0.15];
-    const barnDirX = 0.0 - barnP0[0];
-    const barnDirZ = -16.0 - barnP0[1];
+    const barnRoadZ = this.pathZ(-35.0, -41.0);
+    let barnP0 = [-35.0, barnRoadZ];
+    barnP0 = [barnP0[0] * 0.85 + (-35.0) * 0.15, barnP0[1] * 0.85 + (-41.0) * 0.15];
+    const barnDirX = -35.0 - barnP0[0];
+    const barnDirZ = -41.0 - barnP0[1];
     const barnLen2 = barnDirX * barnDirX + barnDirZ * barnDirZ;
 
     if (barnLen2 > 0.0) {
@@ -148,8 +141,14 @@ export class MyFlowerSet extends CGFobject {
       if (distToBarnPath < 1.4) return true;
     }
 
-    const distToBarnCircle = Math.hypot(tx, tz + 15.0);
-    if (distToBarnCircle < 15.0) return true;
+    const distToBarnCircle = Math.hypot(tx + 35.0, tz + 40.0);
+    if (distToBarnCircle < 20.0) return true;
+
+    const ewCenterX = this.pathZ(tz, tx) + 25.0;
+    const distToEW = Math.abs(tx - ewCenterX);
+    const ewWidthVar = 0.6 + 0.8 * this.fbm([tz * 0.1, tx * 0.05]);
+    const ewHalf = 14.0 * 0.5 * ewWidthVar;
+    if (distToEW < ewHalf + 0.8) return true;
 
     return false;
   }
@@ -197,8 +196,8 @@ export class MyFlowerSet extends CGFobject {
     let mountainData = this.getImageData(this.mountainMap.image);
     let baseData = this.getImageData(this.baseHeightMap.image);
 
-    for (let f of this.flowers) {
-      f.y = this.calculateTerrainHeight(f.x, f.z, mountainData, baseData);
+    for (let flower of this.flowers) {
+      flower.y = this.calculateTerrainHeight(flower.x, flower.z, mountainData, baseData);
     }
   }
 
@@ -247,14 +246,12 @@ export class MyFlowerSet extends CGFobject {
   display() {
     this.updateFlowerHeights();
 
-    for (let f of this.flowers) {
+    for (let flower of this.flowers) {
       this.scene.pushMatrix();
-
-      this.scene.translate(f.x, f.y, f.z);
-
-      this.scene.rotate(f.rotY, 0, 1, 0);
-      this.scene.scale(f.scale, f.scale, f.scale);
-      f.flower.display();
+      this.scene.translate(flower.x, flower.y, flower.z);
+      this.scene.rotate(flower.rotY, 0, 1, 0);
+      this.scene.scale(flower.scale, flower.scale, flower.scale);
+      flower.flower.display();
       this.scene.popMatrix();
     }
   }

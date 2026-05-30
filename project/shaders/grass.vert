@@ -69,7 +69,7 @@ void main() {
   if (length(worldXZ) > uFloorSize * 0.49) skip = true;
 
   // 2. Barn Footprint
-  if (abs(wx) < 6.0 && wz < -17.0 && wz > -33.0) skip = true;
+  if (abs(wx + 25.0) < 6.0 && wz < -17.0 && wz > -33.0) skip = true;
 
   // 3. Main Path
   float cz = pathZ(wx, wz);
@@ -97,8 +97,14 @@ void main() {
   }
 
   // 5. Barn Circle
-  float distToBarnCircle = length(worldXZ - vec2(0.0, -15.0));
-  if (distToBarnCircle < 15.0) skip = true;
+  float distToBarnCircle = length(worldXZ - vec2(-35.0, -40.0));
+  if (distToBarnCircle < 20.0) skip = true;
+
+  float ewCenter = pathZ(wz, wx) + 25.0;
+  float distToEW2 = abs(wx - ewCenter);
+  float ewWV = mix(0.6, 1.4, fbm(vec2(wz * 0.1, wx * 0.05)));
+  float ewH = uPathWidth * 0.5 * ewWV;
+  if (distToEW2 < ewH + 0.8) skip = true;
 
   // 6. Slope exclusion (don't place grass on too steep cliffs)
   // We can estimate slope from heightmap or just skip high mountain areas

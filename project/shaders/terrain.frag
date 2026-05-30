@@ -9,6 +9,8 @@ uniform float uFloorSize;
 uniform float uPatchIntensity;
 uniform float uPathWidth;
 uniform vec2 uBarnEntrance;
+uniform vec2 uWagonPos;
+uniform float uWagonHay;
 
 float random(vec2 st) {
   return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
@@ -101,8 +103,8 @@ void main() {
     }
   }
 
-  float distToBarnCircle = length(vWorldXZ - vec2(0.0, -15.0));
-  float barnCircleRadius = 14.0;
+    float distToBarnCircle = length(vWorldXZ - vec2(-35.0, -40.0));
+  float barnCircleRadius = 20.0;
   if (distToBarnCircle < barnCircleRadius) {
     vec4 pathTex = texture2D(uPathSampler, vWorldXZ * 0.15);
     vec4 soilTex = texture2D(uDirtSampler, vWorldXZ * 0.15);
@@ -111,6 +113,14 @@ void main() {
     float worn = 1.0 - smoothstep(0.0, barnCircleRadius * 0.5, distToBarnCircle);
     circleColor.rgb *= mix(0.9, 1.0, worn);
     color = mix(color, circleColor, circleMask);
+
+    // Highlight when wagon is inside the circle
+    float wagonDist = length(uWagonPos - vec2(-35.0, -40.0));
+    if (wagonDist < barnCircleRadius) {
+      float ring = 1.0 - smoothstep(0.8, 1.0, distToBarnCircle / barnCircleRadius);
+      vec3 highlightColor = uWagonHay > 0.5 ? vec3(0.3, 1.0, 0.4) : vec3(1.0, 0.85, 0.3);
+      color.rgb = mix(color.rgb, highlightColor, ring * 0.5);
+    }
   }
 
   float radius = uFloorSize * 0.5;
@@ -131,6 +141,23 @@ void main() {
       pathColor.rgb *= mix(0.8, 1.0, worn);
       color = mix(color, pathColor, pathMask * 0.85);
     }
+  }
+
+  float eastWestCenter = pathZ(vWorldXZ.y, vWorldXZ.x) + 25.0;
+  float distToEW = abs(vWorldXZ.x - eastWestCenter);
+  float ewWidthVar = mix(0.6, 1.4, fbm(vec2(vWorldXZ.y * 0.1, vWorldXZ.x * 0.05)));
+  float ewHalf = uPathWidth * 0.5 * ewWidthVar;
+  if (distToEW < ewHalf) {
+    float u = (vWorldXZ.x - eastWestCenter) / ewHalf * 0.5 + 0.5;
+    float v = vWorldXZ.y * 0.15;
+    vec4 pt = texture2D(uPathSampler, vec2(u, v));
+    vec4 st = texture2D(uDirtSampler, vWorldXZ * 0.15);
+    vec4 pc = mix(st, pt, 0.5);
+    float pm = 1.0 - smoothstep(0.0, ewHalf, distToEW);
+    pm = smoothstep(0.0, 0.4, pm);
+    float wn = 1.0 - smoothstep(0.0, ewHalf * 0.5, distToEW);
+    pc.rgb *= mix(0.8, 1.0, wn);
+    color = mix(color, pc, pm * 0.85);
   }
 
   float hemiMix = n.y * 0.5 + 0.5;

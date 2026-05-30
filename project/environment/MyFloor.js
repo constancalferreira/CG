@@ -1,16 +1,5 @@
 import { CGFobject } from "../../lib/CGF.js";
 
-/**
- * MyFloor
- * @constructor
- * @param scene - Reference to MyScene object
- * @param nrDivs - number of divisions in both directions of the surface
- * @param size - size of the floor (default 1)
- * @param minS - minimum texture coordinate in S
- * @param maxS - maximum texture coordinate in S
- * @param minT - minimum texture coordinate in T
- * @param maxT - maximum texture coordinate in T
- */
 export class MyFloor extends CGFobject {
   constructor(scene, nrDivs, size, minS, maxS, minT, maxT) {
     super(scene);
@@ -33,10 +22,10 @@ export class MyFloor extends CGFobject {
     this.normals = [];
     this.texCoords = [];
 
-    var zCoord = -this.size / 2;
-    for (var j = 0; j <= this.nrDivs; j++) {
-      var xCoord = -this.size / 2;
-      for (var i = 0; i <= this.nrDivs; i++) {
+    let zCoord = -this.size / 2;
+    for (let j = 0; j <= this.nrDivs; j++) {
+      let xCoord = -this.size / 2;
+      for (let i = 0; i <= this.nrDivs; i++) {
         this.vertices.push(xCoord, 0, zCoord);
         this.normals.push(0, 1, 0);
         this.texCoords.push(this.minS + i * this.q, this.minT + j * this.w);
@@ -46,10 +35,10 @@ export class MyFloor extends CGFobject {
     }
 
     this.indices = [];
-    for (var j = 0; j < this.nrDivs; j++) {
-      for (var i = 0; i < this.nrDivs; i++) {
-        var k1 = j * (this.nrDivs + 1) + i;
-        var k2 = k1 + this.nrDivs + 1;
+    for (let j = 0; j < this.nrDivs; j++) {
+      for (let i = 0; i < this.nrDivs; i++) {
+        let k1 = j * (this.nrDivs + 1) + i;
+        let k2 = k1 + this.nrDivs + 1;
 
         this.indices.push(k1, k2, k1 + 1);
         this.indices.push(k1 + 1, k2, k2 + 1);

@@ -115,10 +115,10 @@ export class MyBarn extends CGFobject {
     this.woodTexture.bind(0);
 
     let walls = [
-      { x: 0, y: hh, z: hd,  sx: this.width,  sy: this.height, ry: 0 },
-      { x: 0, y: hh, z: -hd, sx: this.width,  sy: this.height, ry: Math.PI },
-      { x: hw, y: hh, z: 0,  sx: this.depth,  sy: this.height, ry: Math.PI / 2 },
-      { x: -hw, y: hh, z: 0, sx: this.depth,  sy: this.height, ry: -Math.PI / 2 },
+      { x: 0, y: hh, z: hd, sx: this.width, sy: this.height, ry: 0 },
+      { x: 0, y: hh, z: -hd, sx: this.width, sy: this.height, ry: Math.PI },
+      { x: hw, y: hh, z: 0, sx: this.depth, sy: this.height, ry: Math.PI / 2 },
+      { x: -hw, y: hh, z: 0, sx: this.depth, sy: this.height, ry: -Math.PI / 2 },
     ];
 
     for (let w of walls) {
@@ -147,10 +147,10 @@ export class MyBarn extends CGFobject {
     this.scene.gl.disable(this.scene.gl.CULL_FACE);
 
     let panels = [
-      { x: this.lowerPanelX,  y: this.lowerPanelY,  a: this.lowerPanelAngle,  w: this.lowerPanelWidth },
-      { x: -this.lowerPanelX, y: this.lowerPanelY,  a: -this.lowerPanelAngle, w: this.lowerPanelWidth },
-      { x: this.upperPanelX,  y: this.upperPanelY,  a: this.upperPanelAngle,  w: this.upperPanelWidth },
-      { x: -this.upperPanelX, y: this.upperPanelY,  a: -this.upperPanelAngle, w: this.upperPanelWidth },
+      { x: this.lowerPanelX, y: this.lowerPanelY, a: this.lowerPanelAngle, w: this.lowerPanelWidth },
+      { x: -this.lowerPanelX, y: this.lowerPanelY, a: -this.lowerPanelAngle, w: this.lowerPanelWidth },
+      { x: this.upperPanelX, y: this.upperPanelY, a: this.upperPanelAngle, w: this.upperPanelWidth },
+      { x: -this.upperPanelX, y: this.upperPanelY, a: -this.upperPanelAngle, w: this.upperPanelWidth },
     ];
 
     for (let p of panels) {

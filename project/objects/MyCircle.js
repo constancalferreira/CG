@@ -17,16 +17,16 @@ export class MyCircle extends CGFobject {
         this.normals.push(0, 0, 1);
         this.texCoords.push(0.5, 0.5);
 
-        let delta_angle = 2 * Math.PI / this.slices;
+        let deltaAngle = 2 * Math.PI / this.slices;
 
         for (let i = 0; i <= this.slices; i++) {
-            let angle = i * delta_angle;
+            let angle = i * deltaAngle;
             let x = Math.cos(angle);
             let y = Math.sin(angle);
 
             this.vertices.push(x, y, 0);
             this.normals.push(0, 0, 1);
-            
+
             let u = 0.5 + 0.5 * x;
             let v = 0.5 - 0.5 * y;
             this.texCoords.push(u, v);

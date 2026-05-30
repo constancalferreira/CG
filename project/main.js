@@ -3,9 +3,9 @@ import { MyScene } from "./MyScene.js";
 import { MyInterface } from "./MyInterface.js";
 
 function main() {
-  var app = new CGFapplication(document.body);
-  var myScene = new MyScene();
-  var myInterface = new MyInterface();
+  const app = new CGFapplication(document.body);
+  const myScene = new MyScene();
+  const myInterface = new MyInterface();
 
   app.init();
 

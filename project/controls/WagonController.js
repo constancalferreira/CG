@@ -1,32 +1,72 @@
 export class WagonController {
-  constructor(scene, wagon, iface) {
+  constructor(scene, wagon, gui) {
     this.scene = scene;
     this.wagon = wagon;
-    this.iface = iface || null;
-    // tuning
+    this.gui = gui || null;
     this.accelFactor = 0.05;
+    this._prevP = false;
+    this._prevL = false;
   }
 
   _getInterface() {
-    return this.iface || (this.scene && this.scene.application && this.scene.application.interface) || null;
+    return this.gui || (this.scene && this.scene.application && this.scene.application.interface) || null;
   }
 
   update(deltaTime) {
     const iface = this._getInterface();
     if (!iface || !this.wagon) return;
 
-    // deltaTime in ms
-    // Handle acceleration
     if (iface.isKeyPressed('KeyW')) {
-      if (this.wagon.accelerate) this.wagon.accelerate(this.wagon.acceleration * this.accelFactor);
-    } else if (iface.isKeyPressed('KeyS')) {
-      if (this.wagon.accelerate) this.wagon.accelerate(-this.wagon.acceleration * this.accelFactor);
+      this.wagon.accelerate(this.wagon.acceleration * this.accelFactor);
+    }
+    if (iface.isKeyPressed('KeyS')) {
+      this.wagon.accelerate(-this.wagon.acceleration * this.accelFactor * 3);
     }
 
-    // Handle steering
     let steer = 0;
-    if (iface.isKeyPressed('KeyA')) steer = this.wagon ? this.wagon.maxSteeringAngle : 0;
-    if (iface.isKeyPressed('KeyD')) steer = this.wagon ? -this.wagon.maxSteeringAngle : 0;
-    if (this.wagon.turn) this.wagon.turn(steer);
+    if (iface.isKeyPressed('KeyA')) steer = this.wagon.maxSteeringAngle;
+    if (iface.isKeyPressed('KeyD')) steer = -this.wagon.maxSteeringAngle;
+    this.wagon.turn(steer);
+
+    const pDown = iface.isKeyPressed('KeyP');
+    if (pDown && !this._prevP) {
+      const pickups = this.scene.hayPickups;
+      if (pickups) {
+        let nearest = null;
+        let minDist = 15.0;
+        for (let p of pickups) {
+          if (p.collected) continue;
+          let dx = this.wagon.x - p.x;
+          let dz = this.wagon.z - p.z;
+          let dist = Math.sqrt(dx * dx + dz * dz);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = p;
+          }
+        }
+        if (nearest) {
+          nearest.collected = true;
+          this.wagon.pickupHay();
+        }
+      } else {
+        this.wagon.pickupHay();
+      }
+    }
+    this._prevP = pDown;
+
+    const lDown = iface.isKeyPressed('KeyL');
+    if (lDown && !this._prevL) {
+      if (this.wagon.dropHay) {
+        this.wagon.dropHay();
+        if (this.scene.hayPickups) {
+          this.scene.hayPickups.push({
+            x: this.wagon.x,
+            z: this.wagon.z,
+            collected: false,
+          });
+        }
+      }
+    }
+    this._prevL = lDown;
   }
 }
