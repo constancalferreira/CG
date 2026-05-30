@@ -95,6 +95,27 @@ export class MyScene extends CGFscene {
     this.wagonController = new WagonController(this, this.wagon, this.gui);
     this._wrapSet = false;
 
+    this.gameState = {
+      maxHealth: 100,
+      currentHealth: 100,
+      instantDamage: 0,
+      instantHeal: 0,
+      barnDroppedBales: 0,
+      scoreSeconds: 0,
+
+      isGameOver: false,
+      prevRockContact: false,
+      lastUpdateMs: 0,
+    };
+
+    this.gameTuning = {
+      collisionImpactDamage: 8,
+      rockContactDamagePerSec: 4,
+      healPerDeliveredBale: 10,
+      barnDropCenter: [-35, -41],
+      barnDropRadius: 12,
+    };
+
     this.hayPickups = [
       { x: -10, z: -30, collected: false },
       { x: 5, z: -40, collected: false },
