@@ -137,6 +137,8 @@ export class MyScene extends CGFscene {
       { x: 45, z: -85, collected: false },
     ];
 
+    this.deliveredHay = [];
+
 
     fetch("models/horse.obj")
       .then(r => r.text())
@@ -410,6 +412,7 @@ export class MyScene extends CGFscene {
 
     this.gameState.barnDroppedBales += 1;
     this.applyHeal(this.gameTuning.healPerDeliveredBale);
+    this.deliveredHay.push({ x, z });
     return true;
   }
 
@@ -702,6 +705,17 @@ export class MyScene extends CGFscene {
         this.hayAppearance.setEmission(0, 0, 0, 1);
         this.hayAppearance.apply();
       }
+      this.popMatrix();
+    }
+
+    for (let p of this.deliveredHay) {
+      let py = this.getTerrainHeightAt(p.x, p.z);
+      if (py === null || isNaN(py)) py = 0;
+
+      this.pushMatrix();
+      this.translate(p.x + 35, py + 0.6, p.z);
+      this.scale(0.95, 0.95, 0.95);
+      this.hay.display();
       this.popMatrix();
     }
 

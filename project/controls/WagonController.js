@@ -57,13 +57,23 @@ export class WagonController {
     const lDown = iface.isKeyPressed('KeyL');
     if (lDown && !this._prevL) {
       if (this.wagon.dropHay) {
+        const before = this.wagon.hayCount;
         this.wagon.dropHay();
-        if (this.scene.hayPickups) {
-          this.scene.hayPickups.push({
-            x: this.wagon.x,
-            z: this.wagon.z,
-            collected: false,
-          });
+
+        const dropped = this.wagon.hayCount < before;
+        if (dropped) {
+          let delivered = false;
+          if (this.scene && this.scene.registerBaleDrop) {
+            delivered = this.scene.registerBaleDrop(this.wagon.x, this.wagon.z);
+          }
+
+          if (!delivered && this.scene.hayPickups) {
+            this.scene.hayPickups.push({
+              x: this.wagon.x,
+              z: this.wagon.z,
+              collected: false,
+            });
+          }
         }
       }
     }
