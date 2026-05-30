@@ -15,7 +15,6 @@ export class MyFlowerSet extends CGFobject {
     this.flowers = [];
     this.heightsCalculated = false;
 
-    // Variation Thresholds 
     this.baseStemHeight = 1.5;
     this.stemHeightVariation = 0.8; // Will vary between 1.5 - 0.8 and 1.5 + 0.8
 
@@ -30,7 +29,6 @@ export class MyFlowerSet extends CGFobject {
   }
 
   initColors() {
-    // Define a palette of color appearances for the "Color variation" requirement
     const colorValues = [
       [0.8, 0.2, 0.2], // Red
       [0.2, 0.4, 0.8], // Blue
@@ -51,19 +49,14 @@ export class MyFlowerSet extends CGFobject {
 
   generateFlowers() {
     for (let i = 0; i < this.numFlowers; i++) {
-      // 1. Calculate parameters based on thresholds
       let stemHeight = this.baseStemHeight + (Math.random() * 2 - 1) * this.stemHeightVariation;
       let numPetals = this.basePetals + Math.floor((Math.random() * 2 - 1) * this.petalVariation);
       let numLeaves = this.baseLeaves + Math.floor((Math.random() * 2 - 1) * this.leafVariation);
 
-      // Color Variation
       let appearanceIndex = Math.floor(Math.random() * this.petalAppearances.length);
       let appearance = this.petalAppearances[appearanceIndex];
 
-      // Instantiate flower
       let flower = new MyFlower(this.scene, stemHeight, numPetals, numLeaves, appearance);
-
-      // 2. Uniform placement across the terrain, rejecting path positions.
       let tx = 0;
       let tz = 0;
       let attempts = 0;
@@ -75,7 +68,7 @@ export class MyFlowerSet extends CGFobject {
       } while (this.isOnPath(tx, tz) && attempts < maxAttempts);
 
       let rotY = Math.random() * Math.PI * 2;
-      let globalScale = 0.3 + Math.random() * 0.25; // Smaller flowers
+      let globalScale = 0.3 + Math.random() * 0.25;
 
       this.flowers.push({
         flower: flower,
@@ -203,8 +196,8 @@ export class MyFlowerSet extends CGFobject {
     let mountainData = this.getImageData(this.mountainMap.image);
     let baseData = this.getImageData(this.baseHeightMap.image);
 
-    for (let f of this.flowers) {
-      f.y = this.calculateTerrainHeight(f.x, f.z, mountainData, baseData);
+    for (let flower of this.flowers) {
+      flower.y = this.calculateTerrainHeight(flower.x, flower.z, mountainData, baseData);
     }
   }
 
@@ -253,14 +246,12 @@ export class MyFlowerSet extends CGFobject {
   display() {
     this.updateFlowerHeights();
 
-    for (let f of this.flowers) {
+    for (let flower of this.flowers) {
       this.scene.pushMatrix();
-
-      this.scene.translate(f.x, f.y, f.z);
-
-      this.scene.rotate(f.rotY, 0, 1, 0);
-      this.scene.scale(f.scale, f.scale, f.scale);
-      f.flower.display();
+      this.scene.translate(flower.x, flower.y, flower.z);
+      this.scene.rotate(flower.rotY, 0, 1, 0);
+      this.scene.scale(flower.scale, flower.scale, flower.scale);
+      flower.flower.display();
       this.scene.popMatrix();
     }
   }

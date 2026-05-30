@@ -14,6 +14,7 @@ import { MyBarn } from "./objects/MyBarn.js";
 import { MyQuad } from "./objects/MyQuad.js";
 import { MyFence } from "./objects/MyFence.js";
 import { MyHay } from "./objects/MyHay.js";
+import { MyUnitCube } from "./objects/MyUnitCube.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
@@ -29,9 +30,8 @@ export class MyScene extends CGFscene {
   init(application) {
     super.init(application);
 
-    // Keep the application reference and attempt to reference the interface if already set.
     this.application = application;
-    this.interface = application.interface || null;
+    this.gui = application.interface || null;
 
     this.initCameras();
     this.initLights();
@@ -90,15 +90,13 @@ export class MyScene extends CGFscene {
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
     this.wagon = new MyWagon(this);
     this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
-    this.wagonController = new WagonController(this, this.wagon, this.interface || null);
+    this.wagonController = new WagonController(this, this.wagon, this.gui);
     this._wrapSet = false;
 
     this.hayPickups = [
-        // Near the barn — for testing
         { x: -10, z: -30, collected: false },
         { x:   5, z: -40, collected: false },
         { x: -20, z: -55, collected: false },
-        // East field
         { x: 40, z: -10, collected: false },
         { x: 55, z: -15, collected: false },
         { x: 70, z: -12, collected: false },
@@ -116,7 +114,7 @@ export class MyScene extends CGFscene {
         { x: 45, z: -85, collected: false },
     ];
 
-    // Load horse OBJ model asynchronously
+
     fetch("models/horse.obj")
       .then(r => r.text())
       .then(text => {
@@ -138,7 +136,6 @@ export class MyScene extends CGFscene {
       uSunDirection: [sx, sy, sz],
     });
     this.cloudTime = 0.05;
-    // Grass shader
     this.grassShader = new CGFshader(
       this.gl,
       "shaders/grass.vert",
@@ -168,10 +165,12 @@ export class MyScene extends CGFscene {
     }
     this.initMaterials();
 
-    // Floating label textures and quads
     this.labelQuad = new MyQuad(this);
     this._pickupLabelTex = this._makeLabel('PICK ME UP', '#ffd700');
     this._dropLabelTex = this._makeLabel('DROP OFF', '#4f4');
+    this._hayFieldLabelTex = this._makeLabel('HAY FIELD', '#ffd700');
+    this._barnLabelTex = this._makeLabel('BARN', '#ffd700');
+    this.signPost = new MyUnitCube(this);
     this._labelApp = new CGFappearance(this);
     this._labelApp.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
     this._labelApp.setAmbient(1, 1, 1, 1);
@@ -182,7 +181,6 @@ export class MyScene extends CGFscene {
     this.displayNormals = false;
     this.scaleFactor = 1;
 
-    // Enable update loop (period in ms)
     this.setUpdatePeriod(50);
     this.lastTime = 0;
   }
@@ -260,52 +258,51 @@ export class MyScene extends CGFscene {
   _makeLabel(text, color) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    canvas.width = 1024;
-    canvas.height = 320;
+    canvas.width = 2000;
+    canvas.height = 600;
 
     ctx.fillStyle = '#8B7355';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       ctx.strokeStyle = 'rgba(60,40,25,0.08)';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       let y = Math.random() * canvas.height;
       ctx.moveTo(0, y);
-      for (let x = 0; x <= canvas.width; x += 30) {
-        ctx.lineTo(x, y + (Math.random() - 0.5) * 5);
+      for (let x = 0; x <= canvas.width; x += 40) {
+        ctx.lineTo(x, y + (Math.random() - 0.5) * 6);
       }
       ctx.stroke();
     }
 
     ctx.strokeStyle = '#5C4033';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+    ctx.lineWidth = 14;
+    ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
 
     ctx.strokeStyle = '#3A271D';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
 
-    ctx.font = 'bold 130px "Times New Roman", Georgia, serif';
+    ctx.font = 'bold 240px "Times New Roman", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-    ctx.lineWidth = 5;
-    ctx.strokeText(text, canvas.width / 2, canvas.height / 2 + 4);
+    ctx.lineWidth = 7;
+    ctx.strokeText(text, canvas.width / 2, canvas.height / 2 + 6);
     ctx.fillStyle = color;
-    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 4);
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 6);
 
     const dataUrl = canvas.toDataURL('image/png');
     return new CGFtexture(this, dataUrl);
   }
 
-  // Terrain sampling helpers: read image pixels and compute height at world (x,z)
   getImageData(texture) {
     if (!texture || !texture.image) return null;
     if (texture._imageData) return texture._imageData;
     const img = texture.image;
-    // Ensure image is loaded
     if (!img.complete || img.naturalWidth === 0) return null;
+
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
@@ -323,7 +320,6 @@ export class MyScene extends CGFscene {
   getPixelBrightness(imageData, u, v) {
     if (!imageData) return 0;
     const w = imageData.width, h = imageData.height;
-    // clamp u,v
     u = Math.max(0, Math.min(1, u));
     v = Math.max(0, Math.min(1, v));
     const x = Math.floor(u * (w - 1));
@@ -335,7 +331,6 @@ export class MyScene extends CGFscene {
   }
 
   getTerrainHeightAt(x, z) {
-    // Map world coords to texture UVs. Floor is centered at origin with size = skyDomeSize*2
     const floorSize = this.skyDomeSize * 2.0;
     const u = (x + floorSize / 2) / floorSize;
     const v = (z + floorSize / 2) / floorSize;
@@ -356,17 +351,13 @@ export class MyScene extends CGFscene {
   
 
   update(t) {
-    // Calculate Delta Time
     if (this.lastTime === 0) {
       this.lastTime = t;
     }
     let deltaTime = t - this.lastTime;
     this.lastTime = t;
 
-    // Process Input -> Update Game State
     if (this.wagonController) this.wagonController.update(deltaTime);
-
-    // Pass deltaTime to the wagon so it calculates physics properly
     if (this.wagon && this.wagon.update) {
       this.wagon.update(deltaTime);
     }
@@ -420,7 +411,7 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
 
-    var sca = [
+    let sca = [
       this.scaleFactor, 0.0, 0.0, 0.0,
       0.0, this.scaleFactor, 0.0, 0.0,
       0.0, 0.0, this.scaleFactor, 0.0,
@@ -444,8 +435,8 @@ export class MyScene extends CGFscene {
     this.halfSphere.display();
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
-    this.gl.disable(this.gl.BLEND);
 
+    this.gl.disable(this.gl.BLEND);
     if (!this._wrapSet) {
       let gl = this.gl;
       for (let tex of [this.groundTexture, this.dirtTexture]) {
@@ -470,7 +461,6 @@ export class MyScene extends CGFscene {
     this.setActiveShader(this.defaultShader);
     this.popMatrix();
 
-    // Grass
     this.pushMatrix();
     this.grassShader.setUniformsValues({ uTime: this.cloudTime * 0.04 });
     this.setActiveShader(this.grassShader);
@@ -506,7 +496,6 @@ export class MyScene extends CGFscene {
     this.barn.display();
     this.popMatrix();
 
-    // Wagon — snap to terrain at its current position
     let wagonY = this.getTerrainHeightAt(this.wagon.x, this.wagon.z);
     if (wagonY === null || isNaN(wagonY)) wagonY = 0.0;
     wagonY += 0.15;
@@ -529,10 +518,10 @@ export class MyScene extends CGFscene {
       fencePositions.push({ px: startX, pz: z, angle: Math.PI / 2 });
       fencePositions.push({ px: endX, pz: z, angle: Math.PI / 2 });
     }
-    for (let f of fencePositions) {
+    for (let fp of fencePositions) {
       this.pushMatrix();
-      this.translate(f.px, 3.0, f.pz);
-      this.rotate(f.angle, 0, 1, 0);
+      this.translate(fp.px, 3.0, fp.pz);
+      this.rotate(fp.angle, 0, 1, 0);
       this.fenceSegment.display();
       this.popMatrix();
     }
@@ -623,10 +612,9 @@ export class MyScene extends CGFscene {
       let py = this.getTerrainHeightAt(p.x, p.z);
       if (py === null || isNaN(py)) py = 0;
 
-      // Check if wagon is close enough to pick up
       let dx = this.wagon.x - p.x;
       let dz = this.wagon.z - p.z;
-      let nearby = (dx * dx + dz * dz) < 225.0; // 15^2
+      let nearby = (dx * dx + dz * dz) < 225.0;
 
       this.pushMatrix();
       this.translate(p.x + 35, py + 1.0, p.z);
@@ -645,7 +633,6 @@ export class MyScene extends CGFscene {
 
     this.popMatrix();
 
-    // Pickup and dropoff labels
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
 
@@ -670,7 +657,7 @@ export class MyScene extends CGFscene {
 
         this._labelApp.setTexture(this._pickupLabelTex);
         this._labelApp.apply();
-        this.scale(5, 1.5, 1);
+        this.scale(10, 3.0, 1);
         this.labelQuad.display();
         this.popMatrix();
       }
@@ -684,8 +671,113 @@ export class MyScene extends CGFscene {
     this.rotate(Math.atan2(dx2, dz2), 0, 1, 0);
     this._labelApp.setTexture(this._dropLabelTex);
     this._labelApp.apply();
-    this.scale(5, 1.5, 1);
+    this.scale(10, 3.0, 1);
     this.labelQuad.display();
+    this.popMatrix();
+
+    this.gl.disable(this.gl.BLEND);
+
+    let fMinX = 35, fMaxX = 86;
+    let fMinZ = -85, fMaxZ = -8;
+    let fSeg = 2.0;
+
+    this.fenceMat.apply();
+
+    for (let z = fMinZ; z <= fMaxZ; z += fSeg) {
+      this.pushMatrix();
+      this.translate(fMinX, 3.0, z);
+      this.rotate(Math.PI / 2, 0, 1, 0);
+      this.fenceSegment.display();
+      this.popMatrix();
+      this.pushMatrix();
+      this.translate(fMaxX, 3.0, z);
+      this.rotate(-Math.PI / 2, 0, 1, 0);
+      this.fenceSegment.display();
+      this.popMatrix();
+    }
+
+    for (let x = fMinX; x <= fMaxX; x += fSeg) {
+      this.pushMatrix();
+      this.translate(x, 3.0, fMinZ);
+      this.fenceSegment.display();
+      this.popMatrix();
+    }
+
+    this.gl.enable(this.gl.BLEND);
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+
+    let signX = fMaxX + 2, signZ = fMaxZ + 2;
+    let signRotation = Math.PI / 4;
+
+    this.pushMatrix();
+    this.translate(signX, 0, signZ);
+    this.rotate(signRotation, 0, 1, 0);
+
+    [-2.5, 2.5].forEach(zOffset => {
+      this.pushMatrix();
+      this.translate(0, 4.5, zOffset);
+      this.scale(0.4, 6.0, 0.4);
+      this.signPost.display();
+      this.popMatrix();
+    });
+
+    [1.8, 7.5].forEach(yOffset => {
+      this.pushMatrix();
+      this.translate(0, yOffset, 0);
+      this.scale(0.2, 0.2, 5.2);
+      this.signPost.display();
+      this.popMatrix();
+    });
+
+    this.pushMatrix();
+    this.translate(0, 8.6, 0);
+
+    let cam = this.camera;
+    let ldx = cam.position[0] - signX;
+    let ldz = cam.position[2] - signZ;
+    if (Math.abs(ldx) < 1e-8 && Math.abs(ldz) < 1e-8) ldz = 1;
+    this.rotate(Math.atan2(ldx, ldz) - signRotation, 0, 1, 0);
+
+    this._labelApp.setTexture(this._hayFieldLabelTex);
+    this._labelApp.apply();
+
+    this.scale(16, 5.0, 1);
+    this.labelQuad.display();
+    this.popMatrix();
+
+    this.popMatrix();
+
+    let barnSignX = -72, barnSignZ = -4;
+    this.fenceMat.apply();
+    this.pushMatrix();
+    this.translate(barnSignX, 0, barnSignZ);
+    [-2.5, 2.5].forEach(zOff => {
+      this.pushMatrix();
+      this.translate(0, 4.5, zOff);
+      this.scale(0.4, 6.0, 0.4);
+      this.signPost.display();
+      this.popMatrix();
+    });
+    [1.8, 7.5].forEach(yOff => {
+      this.pushMatrix();
+      this.translate(0, yOff, 0);
+      this.scale(0.2, 0.2, 5.2);
+      this.signPost.display();
+      this.popMatrix();
+    });
+    this.pushMatrix();
+    this.translate(0, 8.6, 0);
+    let cam4 = this.camera;
+    let dx4 = cam4.position[0] - barnSignX;
+    let dz4 = cam4.position[2] - barnSignZ;
+    if (Math.abs(dx4) < 1e-8 && Math.abs(dz4) < 1e-8) dz4 = 1;
+    this.rotate(Math.atan2(dx4, dz4), 0, 1, 0);
+    this._labelApp.setTexture(this._barnLabelTex);
+    this._labelApp.apply();
+    this.scale(16, 5.0, 1);
+    this.labelQuad.display();
+    this.popMatrix();
     this.popMatrix();
 
     this.gl.disable(this.gl.BLEND);
@@ -699,6 +791,5 @@ export class MyScene extends CGFscene {
     this.sunAppearance.apply();
     this.sphere.display();
     this.popMatrix();
-    // ---- END Primitive drawing section
   }
 }

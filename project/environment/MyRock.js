@@ -21,8 +21,6 @@ export class MyRock extends CGFobject {
       let cosTheta = Math.cos(theta);
 
       let firstPerturbation = 0;
-      
-      // Medium variance (0.8 to 1.2)
       let polePerturbation = 0.8 + Math.random() * 0.4;
 
       for (let sliceNumber = 0; sliceNumber <= this.slices; sliceNumber++) {
@@ -39,9 +37,8 @@ export class MyRock extends CGFobject {
         if (stackNumber === 0 || stackNumber === this.stacks) {
           perturbation = polePerturbation;
         } else {
-          // Medium variance to create distinct chunks
           perturbation = 0.8 + Math.random() * 0.4;
-          
+
           if (sliceNumber === 0) {
             firstPerturbation = perturbation;
           } else if (sliceNumber === this.slices) {
@@ -49,15 +46,12 @@ export class MyRock extends CGFobject {
           }
         }
 
-        // Apply perturbation, and slightly squish the Y axis (multiply by 0.7) 
-        // so it looks like a heavy rock resting on the ground
         let px = x * perturbation;
-        let py = y * perturbation * 0.7; 
+        let py = y * perturbation * 0.7;
         let pz = z * perturbation;
 
         this.vertices.push(px, py, pz);
 
-        // Keep normal as a perfect sphere for smooth lighting across the jagged edges
         this.normals.push(x, y, z);
 
         let u = sliceNumber / this.slices;

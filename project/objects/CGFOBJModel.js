@@ -161,8 +161,8 @@ export class CGFOBJModel extends CGFobject {
   }
 
   display() {
-    var gl = this.scene.gl;
-    var shader = this.scene.activeShader;
+    let gl = this.scene.gl;
+    let shader = this.scene.activeShader;
 
     gl.uniformMatrix4fv(shader.uniforms.uMVMatrix, false, this.scene.activeMatrix);
     gl.enableVertexAttribArray(shader.attributes.aVertexPosition);
@@ -178,7 +178,7 @@ export class CGFOBJModel extends CGFobject {
       gl.vertexAttribPointer(shader.attributes.aVertexNormal, 3, gl.FLOAT, false, 0, 0);
     }
 
-    var texEnabled = this.scene.texturesEnabled;
+    let texEnabled = this.scene.texturesEnabled;
     if (shader.attributes.aTextureCoord) {
       if (this.hasTexCoords && texEnabled && this.scene.activeTexture) {
         gl.enableVertexAttribArray(shader.attributes.aTextureCoord);

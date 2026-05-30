@@ -1,4 +1,4 @@
-import {CGFobject} from '../../lib/CGF.js';
+import { CGFobject } from '../../lib/CGF.js';
 
 export class MyCylinder extends CGFobject {
     constructor(scene, slices, stacks) {
@@ -14,14 +14,14 @@ export class MyCylinder extends CGFobject {
         this.normals = [];
         this.texCoords = [];
 
-        let delta_angle = 2 * Math.PI / this.slices;
+        let deltaAngle = 2 * Math.PI / this.slices;
 
         for (let j = 0; j <= this.stacks; j++) {
             let z = j / this.stacks;
             let v = 1.0 - (j / this.stacks);
-            
+
             for (let i = 0; i <= this.slices; i++) {
-                let angle = i * delta_angle;
+                let angle = i * deltaAngle;
                 let x = Math.cos(angle);
                 let y = Math.sin(angle);
                 let u = i / this.slices;
