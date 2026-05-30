@@ -9,9 +9,9 @@ export class MyGambrelWall extends CGFobject {
   initBuffers() {
     this.vertices = [
       -4.5, 8.0, 0.0,
-       4.5, 8.0, 0.0,
-       1.908, 12.489, 0.0,
-       0.0, 13.0, 0.0,
+      4.5, 8.0, 0.0,
+      1.908, 12.489, 0.0,
+      0.0, 13.0, 0.0,
       -1.908, 12.489, 0.0,
     ];
 

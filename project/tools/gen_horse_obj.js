@@ -7,12 +7,12 @@ function boxVerts(x1, y1, z1, x2, y2, z2) {
 
 function boxFaces(offset) {
   return [
-    [1,2,3,4].map(i => i + offset),
-    [5,8,7,6].map(i => i + offset),
-    [1,5,6,2].map(i => i + offset),
-    [2,6,7,3].map(i => i + offset),
-    [3,7,8,4].map(i => i + offset),
-    [4,8,5,1].map(i => i + offset)
+    [1, 2, 3, 4].map(i => i + offset),
+    [5, 8, 7, 6].map(i => i + offset),
+    [1, 5, 6, 2].map(i => i + offset),
+    [2, 6, 7, 3].map(i => i + offset),
+    [3, 7, 8, 4].map(i => i + offset),
+    [4, 8, 5, 1].map(i => i + offset)
   ];
 }
 
