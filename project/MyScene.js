@@ -371,6 +371,54 @@ export class MyScene extends CGFscene {
     return y;
   }
 
+  isInsideBarnDropZone(x, z) {
+    if (!this.gameTuning) return false;
+
+    const center = this.gameTuning.barnDropCenter || [-35, -41];
+    const radius = this.gameTuning.barnDropRadius || 0;
+    const dx = x - center[0];
+    const dz = z - center[1];
+    return dx * dx + dz * dz <= radius * radius;
+  }
+
+  applyDamage(amount) {
+    if (!this.gameState || amount <= 0) return;
+
+    const prev = this.gameState.currentHealth;
+    const next = Math.max(0, prev - amount);
+    const applied = prev - next;
+
+    this.gameState.currentHealth = next;
+    this.gameState.instantDamage += applied;
+    this.gameState.isGameOver = next <= 0;
+  }
+
+  applyHeal(amount) {
+    if (!this.gameState || amount <= 0) return;
+
+    const prev = this.gameState.currentHealth;
+    const next = Math.min(this.gameState.maxHealth, prev + amount);
+    const applied = next - prev;
+
+    this.gameState.currentHealth = next;
+    this.gameState.instantHeal += applied;
+  }
+
+  registerBaleDrop(x, z) {
+    if (!this.gameState) return false;
+    if (!this.isInsideBarnDropZone(x, z)) return false;
+
+    this.gameState.barnDroppedBales += 1;
+    this.applyHeal(this.gameTuning.healPerDeliveredBale);
+    return true;
+  }
+
+  resetInstantStats() {
+    if (!this.gameState) return;
+    this.gameState.instantDamage = 0;
+    this.gameState.instantHeal = 0;
+  }
+
 
 
   update(t) {
