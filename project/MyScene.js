@@ -430,10 +430,46 @@ export class MyScene extends CGFscene {
     }
     let deltaTime = t - this.lastTime;
     this.lastTime = t;
+    const dtSec = deltaTime / 1000;
+
+    if (this.gameState) {
+      this.gameState.lastUpdateMs = t;
+      this.resetInstantStats();
+    }
 
     if (this.wagonController) this.wagonController.update(deltaTime);
     if (this.wagon && this.wagon.update) {
       this.wagon.update(deltaTime);
+    }
+
+    let hasRockContact = false;
+    const wagonRadius = 1.35;
+    if (this.wagon && this.rockSet && this.rockSet.rockTransforms) {
+      for (let transform of this.rockSet.rockTransforms) {
+        if (!transform || !transform.translate || !transform.scale) continue;
+
+        const rx = transform.translate[0];
+        const rz = transform.translate[2];
+        const rockRadius = (transform.radius || 0) * Math.max(transform.scale[0], transform.scale[2]);
+        const dx = this.wagon.x - rx;
+        const dz = this.wagon.z - rz;
+        const minDist = rockRadius + wagonRadius;
+
+        if (dx * dx + dz * dz < minDist * minDist) {
+          hasRockContact = true;
+          break;
+        }
+      }
+    }
+
+    if (this.gameState) {
+      if (hasRockContact && !this.gameState.prevRockContact) {
+        this.applyDamage(this.gameTuning.collisionImpactDamage);
+      }
+      if (hasRockContact && dtSec > 0) {
+        this.applyDamage(this.gameTuning.rockContactDamagePerSec * dtSec);
+      }
+      this.gameState.prevRockContact = hasRockContact;
     }
   }
 
