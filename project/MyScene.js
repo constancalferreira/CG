@@ -18,6 +18,7 @@ import { MyUnitCube } from "./objects/MyUnitCube.js";
 import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
+import { MyTreeSet } from "./environment/MyTreeSet.js";
 import { MyWagon } from "./objects/MyWagon.js";
 import { MyHorse } from "./objects/MyHorse.js";
 import { WagonController } from "./controls/WagonController.js";
@@ -88,6 +89,7 @@ export class MyScene extends CGFscene {
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
+    this.treeSet = new MyTreeSet(this, 60, fullFloorSize);
     this.wagon = new MyWagon(this);
     this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
     this.wagonController = new WagonController(this, this.wagon, this.gui);
@@ -348,7 +350,7 @@ export class MyScene extends CGFscene {
     return y;
   }
 
-  
+
 
   update(t) {
     if (this.lastTime === 0) {
@@ -491,7 +493,10 @@ export class MyScene extends CGFscene {
     this.flowerSet.display();
     this.popMatrix();
     this.pushMatrix();
-    this.translate(-35, 3.0, -50.0);
+    this.treeSet.display();
+    this.popMatrix();
+    this.pushMatrix();
+    this.translate(0, 3.0, -25.0);
     this.rotate(0, 0, 1, 0);
     this.barn.display();
     this.popMatrix();
