@@ -95,6 +95,33 @@ export class MyScene extends CGFscene {
     this.wagonController = new WagonController(this, this.wagon, this.gui);
     this._wrapSet = false;
 
+    this.gameState = {
+      maxHealth: 100,
+      currentHealth: 100,
+      gamePhase: "playing",
+      instantDamage: 0,
+      instantHeal: 0,
+      instantDamageHoldMs: 0,
+      instantHealHoldMs: 0,
+      barnDroppedBales: 0,
+      scoreSeconds: 0,
+
+      isGameOver: false,
+      prevRockContact: false,
+      lastUpdateMs: 0,
+    };
+
+    this.gameTuning = {
+      collisionImpactDamage: 8,
+      rockContactDamagePerSec: 4,
+      healPerDeliveredBale: 10,
+      targetDeliveredBales: 10,
+      instantDamageHoldDurationMs: 400,
+      instantHealHoldDurationMs: 400,
+      barnDropCenter: [-35, -41],
+      barnDropRadius: 18,
+    };
+
     this.hayPickups = [
       { x: -10, z: -30, collected: false },
       { x: 5, z: -40, collected: false },
@@ -115,6 +142,8 @@ export class MyScene extends CGFscene {
       { x: 85, z: -80, collected: false },
       { x: 45, z: -85, collected: false },
     ];
+
+    this.deliveredHay = [];
 
 
     fetch("models/horse.obj")
@@ -185,6 +214,10 @@ export class MyScene extends CGFscene {
 
     this.setUpdatePeriod(50);
     this.lastTime = 0;
+
+    this._overlayPhaseShown = "playing";
+    this.initGameOverlay();
+    this.updateGameOverlay();
   }
 
   initLights() {
@@ -350,6 +383,151 @@ export class MyScene extends CGFscene {
     return y;
   }
 
+  isInsideBarnDropZone(x, z) {
+    if (!this.gameTuning) return false;
+
+    const center = this.gameTuning.barnDropCenter || [-35, -41];
+    const radius = this.gameTuning.barnDropRadius || 0;
+    const dx = x - center[0];
+    const dz = z - center[1];
+    return dx * dx + dz * dz <= radius * radius;
+  }
+
+  applyDamage(amount) {
+    if (!this.gameState || amount <= 0) return;
+    if (this.gameState.gamePhase !== "playing") return;
+
+    const prev = this.gameState.currentHealth;
+    const next = Math.max(0, prev - amount);
+    const applied = prev - next;
+
+    this.gameState.currentHealth = next;
+    this.gameState.instantDamage += applied;
+    if (applied > 0) {
+      this.gameState.instantDamageHoldMs = this.gameTuning.instantDamageHoldDurationMs;
+    }
+    this.gameState.isGameOver = next <= 0;
+    if (next <= 0) {
+      this.gameState.gamePhase = "lost";
+      this.stopWagonMotion();
+    }
+  }
+
+  applyHeal(amount) {
+    if (!this.gameState || amount <= 0) return;
+
+    const prev = this.gameState.currentHealth;
+    const next = Math.min(this.gameState.maxHealth, prev + amount);
+    const applied = next - prev;
+
+    this.gameState.currentHealth = next;
+    this.gameState.instantHeal += applied;
+    if (applied > 0) {
+      this.gameState.instantHealHoldMs = this.gameTuning.instantHealHoldDurationMs;
+    }
+  }
+
+  registerBaleDrop(x, z) {
+    if (!this.gameState) return false;
+    if (this.gameState.gamePhase !== "playing") return false;
+    if (!this.isInsideBarnDropZone(x, z)) return false;
+
+    this.gameState.barnDroppedBales += 1;
+    this.applyHeal(this.gameTuning.healPerDeliveredBale);
+    this.deliveredHay.push({ x, z });
+
+    if (this.gameState.barnDroppedBales >= this.gameTuning.targetDeliveredBales) {
+      this.gameState.gamePhase = "won";
+      this.stopWagonMotion();
+    }
+
+    return true;
+  }
+
+  stopWagonMotion() {
+    if (!this.wagon) return;
+    this.wagon.speed = 0;
+    this.wagon.turn(0);
+  }
+
+
+  initGameOverlay() {
+    if (this.gameOverlayElement) return;
+
+    this.gameOverlayElement = document.createElement("div");
+    this.gameOverlayElement.style.position = "fixed";
+    this.gameOverlayElement.style.inset = "0";
+    this.gameOverlayElement.style.display = "none";
+    this.gameOverlayElement.style.alignItems = "center";
+    this.gameOverlayElement.style.justifyContent = "center";
+    this.gameOverlayElement.style.background = "rgba(5, 8, 16, 0.55)";
+    this.gameOverlayElement.style.zIndex = "999";
+    this.gameOverlayElement.style.pointerEvents = "none";
+
+    const panel = document.createElement("div");
+    panel.style.textAlign = "center";
+    panel.style.color = "#f8f8f2";
+    panel.style.textShadow = "0 6px 18px rgba(0, 0, 0, 0.75)";
+    panel.style.fontFamily = "Georgia, 'Times New Roman', serif";
+    panel.style.padding = "3rem 2.5rem";
+    panel.style.border = "3px solid rgba(255, 255, 255, 0.75)";
+    panel.style.background = "rgba(0, 0, 0, 0.22)";
+
+    this.gameOverlayTitle = document.createElement("div");
+    this.gameOverlayTitle.style.fontSize = "clamp(3.2rem, 10vw, 7rem)";
+    this.gameOverlayTitle.style.fontWeight = "700";
+    this.gameOverlayTitle.style.letterSpacing = "0.08em";
+    this.gameOverlayTitle.style.marginBottom = "1.2rem";
+
+    this.gameOverlayScore = document.createElement("div");
+    this.gameOverlayScore.style.fontSize = "clamp(1.2rem, 3.2vw, 2.1rem)";
+    this.gameOverlayScore.style.marginBottom = "0.6rem";
+
+    this.gameOverlayHint = document.createElement("div");
+    this.gameOverlayHint.style.fontSize = "clamp(1rem, 2.2vw, 1.5rem)";
+    this.gameOverlayHint.style.opacity = "0.92";
+    this.gameOverlayHint.textContent = "Refresh the page to restart";
+
+    panel.appendChild(this.gameOverlayTitle);
+    panel.appendChild(this.gameOverlayScore);
+    panel.appendChild(this.gameOverlayHint);
+    this.gameOverlayElement.appendChild(panel);
+    document.body.appendChild(this.gameOverlayElement);
+  }
+
+  updateGameOverlay() {
+    if (!this.gameOverlayElement || !this.gameState) return;
+
+    const phase = this.gameState.gamePhase;
+    if (phase === "playing") {
+      this.gameOverlayElement.style.display = "none";
+      this._overlayPhaseShown = "playing";
+      return;
+    }
+
+    if (phase !== this._overlayPhaseShown) {
+      this.gameOverlayTitle.textContent = phase === "won" ? "YOU WIN" : "GAME OVER";
+      this._overlayPhaseShown = phase;
+    }
+
+    this.gameOverlayScore.textContent = `Score: ${this.gameState.scoreSeconds.toFixed(1)} s`;
+    this.gameOverlayElement.style.display = "flex";
+  }
+
+  updateInstantStatVisibility(deltaTimeMs) {
+    if (!this.gameState) return;
+
+    this.gameState.instantDamageHoldMs = Math.max(0, this.gameState.instantDamageHoldMs - deltaTimeMs);
+    this.gameState.instantHealHoldMs = Math.max(0, this.gameState.instantHealHoldMs - deltaTimeMs);
+
+    if (this.gameState.instantDamageHoldMs <= 0) {
+      this.gameState.instantDamage = 0;
+    }
+    if (this.gameState.instantHealHoldMs <= 0) {
+      this.gameState.instantHeal = 0;
+    }
+  }
+
 
 
   update(t) {
@@ -358,11 +536,58 @@ export class MyScene extends CGFscene {
     }
     let deltaTime = t - this.lastTime;
     this.lastTime = t;
+    const dtSec = deltaTime / 1000;
 
-    if (this.wagonController) this.wagonController.update(deltaTime);
-    if (this.wagon && this.wagon.update) {
-      this.wagon.update(deltaTime);
+    if (this.gameState) {
+      this.gameState.lastUpdateMs = t;
+
+      const gameActive = this.gameState.gamePhase === "playing";
+      if (gameActive && dtSec > 0) {
+        this.gameState.scoreSeconds += dtSec;
+      }
     }
+
+    const playing = this.gameState && this.gameState.gamePhase === "playing";
+
+    if (playing) {
+      if (this.wagonController) this.wagonController.update(deltaTime);
+      if (this.wagon && this.wagon.update) {
+        this.wagon.update(deltaTime);
+      }
+    }
+
+    let hasRockContact = false;
+    const wagonRadius = 1.35;
+    if (playing && this.wagon && this.rockSet && this.rockSet.rockTransforms) {
+      for (let transform of this.rockSet.rockTransforms) {
+        if (!transform || !transform.translate || !transform.scale) continue;
+
+        const rx = transform.translate[0];
+        const rz = transform.translate[2];
+        const rockRadius = (transform.radius || 0) * Math.max(transform.scale[0], transform.scale[2]);
+        const dx = this.wagon.x - rx;
+        const dz = this.wagon.z - rz;
+        const minDist = rockRadius + wagonRadius;
+
+        if (dx * dx + dz * dz < minDist * minDist) {
+          hasRockContact = true;
+          break;
+        }
+      }
+    }
+
+    if (this.gameState) {
+      if (playing && hasRockContact && !this.gameState.prevRockContact) {
+        this.applyDamage(this.gameTuning.collisionImpactDamage);
+      }
+      if (playing && hasRockContact && dtSec > 0) {
+        this.applyDamage(this.gameTuning.rockContactDamagePerSec * dtSec);
+      }
+      this.gameState.prevRockContact = hasRockContact;
+    }
+
+    this.updateInstantStatVisibility(deltaTime);
+    this.updateGameOverlay();
   }
 
   lockCameraPositionInside() {
@@ -633,6 +858,17 @@ export class MyScene extends CGFscene {
         this.hayAppearance.setEmission(0, 0, 0, 1);
         this.hayAppearance.apply();
       }
+      this.popMatrix();
+    }
+
+    for (let p of this.deliveredHay) {
+      let py = this.getTerrainHeightAt(p.x, p.z);
+      if (py === null || isNaN(py)) py = 0;
+
+      this.pushMatrix();
+      this.translate(p.x + 35, py + 0.6, p.z);
+      this.scale(0.95, 0.95, 0.95);
+      this.hay.display();
       this.popMatrix();
     }
 
