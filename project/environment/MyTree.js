@@ -66,9 +66,12 @@ export class MyTree extends CGFobject {
     for (let i = 0; i < numLayers; i++) {
       this.scene.pushMatrix();
 
-      let scaleH = this.coneHeight * (1.0 - i * 0.15);
-      let scaleR = this.coneRadius * (1.0 - i * 0.2);
-      let yOffset = this.trunkHeight + (i * this.coneHeight * 0.25);
+      // Tiers at 30%, 62%, 95% of trunk height — each smaller than the one below
+      let yFrac    = 0.30 + i * 0.325;
+      let sizeFrac = 1.0  - i * 0.28;
+      let scaleH   = this.coneHeight * sizeFrac;
+      let scaleR   = this.coneRadius * sizeFrac;
+      let yOffset  = this.trunkHeight * yFrac;
 
       this.scene.translate(0, yOffset, 0);
       this.scene.scale(scaleR, scaleH, scaleR);

@@ -89,7 +89,7 @@ export class MyScene extends CGFscene {
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
-    this.treeSet = new MyTreeSet(this, 60, fullFloorSize);
+    this.treeSet = new MyTreeSet(this, 35, fullFloorSize);
     this.wagon = new MyWagon(this);
     this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
     this.wagonController = new WagonController(this, this.wagon, this.gui);
@@ -721,8 +721,8 @@ export class MyScene extends CGFscene {
     this.treeSet.display();
     this.popMatrix();
     this.pushMatrix();
-    this.translate(0, 3.0, -25.0);
-    this.rotate(0, 0, 1, 0);
+    this.translate(-35, 3.0, -75);
+    this.scale(1.6, 1.6, 1.6);
     this.barn.display();
     this.popMatrix();
 

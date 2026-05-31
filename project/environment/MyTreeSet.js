@@ -24,10 +24,10 @@ export class MyTreeSet extends CGFobject {
 
   generateTrees() {
     for (let i = 0; i < this.numTrees; i++) {
-      let trunkHeight = 1.5 + Math.random() * 1.0;
-      let trunkRadius = 0.18 + Math.random() * 0.1;
-      let coneHeight = 2.2 + Math.random() * 1.2;
-      let coneRadius = 1.4 + Math.random() * 0.8;
+      let trunkHeight = 14 + Math.random() * 8;
+      let trunkRadius = 0.4 + Math.random() * 0.25;
+      let coneHeight  = 4 + Math.random() * 2.5;
+      let coneRadius  = 3.5 + Math.random() * 1.5;
 
       let tree = new MyTree(this.scene, trunkHeight, trunkRadius, coneHeight, coneRadius);
 
