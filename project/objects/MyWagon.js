@@ -57,10 +57,10 @@ export class MyWagon extends CGFobject {
         this.bedBottomY = this.rearAxleY + 0.05;
 
         // --- Motion state ---------------------------------------------------
-        this.x = -2;
+        this.x = -35;   // on the path (barn entrance X = -35)
         this.y = 3;
-        this.z = -35;
-        this.heading = 0;
+        this.z = -15;   // partway down the path toward the drop-off (Z=-41)
+        this.heading = 0; // facing away from the drop-off, toward the hay fields
         this.speed = 0;
         this.maxSpeed = 6;
         this.acceleration = 10;    // used by WagonController
