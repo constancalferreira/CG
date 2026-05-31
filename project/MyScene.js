@@ -19,6 +19,7 @@ import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
 import { MyTreeSet } from "./environment/MyTreeSet.js";
+import { MyTreeLeaves } from "./environment/MyTreeLeaves.js";
 import { MyWagon } from "./objects/MyWagon.js";
 import { MyHorse } from "./objects/MyHorse.js";
 import { WagonController } from "./controls/WagonController.js";
@@ -47,6 +48,7 @@ export class MyScene extends CGFscene {
     this.skyDomeSize = 150;
     let fullFloorSize = this.skyDomeSize * 2.0;
     this.lockCameraInside = false;
+    this.cameraMode = "Free"; // "Free" or "Wagon POV"
 
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
@@ -89,7 +91,7 @@ export class MyScene extends CGFscene {
     this.pathTexture = new CGFtexture(this, "textures/pathway.jpg");
     this.rockSet = new MyRockSet(this, 50, [this.groundTexture, this.baseHeightMap], this.heightMap, this.baseHeightMap, this.pathTexture, fullFloorSize);
     this.flowerSet = new MyFlowerSet(this, 180, fullFloorSize, this.pathTexture);
-    this.treeSet = new MyTreeSet(this, 60, fullFloorSize);
+    this.treeSet = new MyTreeSet(this, 35, fullFloorSize);
     this.wagon = new MyWagon(this);
     this.wagon.setGetHeight((x, z) => this.getTerrainHeightAt(x, z));
     this.wagonController = new WagonController(this, this.wagon, this.gui);
@@ -123,13 +125,14 @@ export class MyScene extends CGFscene {
     };
 
     this.hayPickups = [
-      { x: -10, z: -30, collected: false },
-      { x: 5, z: -40, collected: false },
-      { x: -20, z: -55, collected: false },
+      // Barn area: just the one that says "pick up"
+      { x: -10, z: -30, collected: false }, 
+      
+      // Hay field (inside the fences: X from 35 to 86, Z from -85 to -8)
       { x: 40, z: -10, collected: false },
       { x: 55, z: -15, collected: false },
       { x: 70, z: -12, collected: false },
-      { x: 85, z: -18, collected: false },
+      { x: 75, z: -18, collected: false }, // moved away from X=85 fence
       { x: 45, z: -30, collected: false },
       { x: 60, z: -35, collected: false },
       { x: 75, z: -28, collected: false },
@@ -139,9 +142,24 @@ export class MyScene extends CGFscene {
       { x: 38, z: -65, collected: false },
       { x: 55, z: -70, collected: false },
       { x: 70, z: -75, collected: false },
-      { x: 85, z: -80, collected: false },
-      { x: 45, z: -85, collected: false },
+      { x: 75, z: -80, collected: false }, // moved away from X=85 and Z=-85 fences
+
+      // Scattered throughout the rest of the map
+      { x: -60, z: -60, collected: false }, // far left
+      { x: -70, z: 20, collected: false },  // left bottom
+      { x: -30, z: 60, collected: false },  // bottom middle
+      { x: 20, z: 40, collected: false },   // center bottom
+      { x: 60, z: 60, collected: false },   // right bottom
+      { x: 80, z: 10, collected: false },   // mid right
     ];
+
+    // Generate 30 random hay bales scattered around the map
+    for (let i = 0; i < 30; i++) {
+      let rx = (Math.random() * 160) - 80;
+      let rz = (Math.random() * 160) - 80;
+      this.hayPickups.push({ x: rx, z: rz, collected: false });
+    }
+    this.arrowCone = new MyTreeLeaves(this, 12, 5);
 
     this.deliveredHay = [];
 
@@ -550,14 +568,19 @@ export class MyScene extends CGFscene {
     const playing = this.gameState && this.gameState.gamePhase === "playing";
 
     if (playing) {
+      // Passive health decrease over time
+      this.applyDamage(0.5 * dtSec);
+
       if (this.wagonController) this.wagonController.update(deltaTime);
       if (this.wagon && this.wagon.update) {
         this.wagon.update(deltaTime);
       }
     }
 
-    let hasRockContact = false;
+    let hasObstacleContact = false;
     const wagonRadius = 1.35;
+    
+    // Check Rock Collisions
     if (playing && this.wagon && this.rockSet && this.rockSet.rockTransforms) {
       for (let transform of this.rockSet.rockTransforms) {
         if (!transform || !transform.translate || !transform.scale) continue;
@@ -570,20 +593,39 @@ export class MyScene extends CGFscene {
         const minDist = rockRadius + wagonRadius;
 
         if (dx * dx + dz * dz < minDist * minDist) {
-          hasRockContact = true;
+          hasObstacleContact = true;
+          break;
+        }
+      }
+    }
+
+    // Check Tree Collisions
+    if (playing && this.wagon && this.treeSet && this.treeSet.trees && !hasObstacleContact) {
+      for (let t of this.treeSet.trees) {
+        const tx = t.x;
+        const tz = t.z;
+        // The trunk itself is very thin (0.4-0.6), but from a top-down view the tree is huge.
+        // We use a much larger effective radius (2.5) so hitting the main leafy area triggers the crash.
+        const treeEffectiveRadius = 2.5 * t.scale;
+        const dx = this.wagon.x - tx;
+        const dz = this.wagon.z - tz;
+        const minDist = treeEffectiveRadius + wagonRadius;
+
+        if (dx * dx + dz * dz < minDist * minDist) {
+          hasObstacleContact = true;
           break;
         }
       }
     }
 
     if (this.gameState) {
-      if (playing && hasRockContact && !this.gameState.prevRockContact) {
+      if (playing && hasObstacleContact && !this.gameState.prevRockContact) {
         this.applyDamage(this.gameTuning.collisionImpactDamage);
       }
-      if (playing && hasRockContact && dtSec > 0) {
+      if (playing && hasObstacleContact && dtSec > 0) {
         this.applyDamage(this.gameTuning.rockContactDamagePerSec * dtSec);
       }
-      this.gameState.prevRockContact = hasRockContact;
+      this.gameState.prevRockContact = hasObstacleContact;
     }
 
     this.updateInstantStatVisibility(deltaTime);
@@ -621,6 +663,24 @@ export class MyScene extends CGFscene {
     this.loadIdentity();
 
     if (this.lockCameraInside) this.lockCameraPositionInside();
+
+    if (this.cameraMode === "Follow Wagon" && this.wagon) {
+      // High and wide chase camera, pushed even further back
+      let seatY = this.wagon.y + 42.0;
+      
+      let forwardOffset = -60.0; 
+      let cx = this.wagon.x + Math.sin(this.wagon.heading) * forwardOffset;
+      let cz = this.wagon.z + Math.cos(this.wagon.heading) * forwardOffset;
+      
+      // Aim the camera just far enough ahead to keep the wagon at the bottom of the screen WITHOUT cutting off the back wheels
+      let targetDist = 12.0;
+      let tx = this.wagon.x + Math.sin(this.wagon.heading) * targetDist;
+      let tz = this.wagon.z + Math.cos(this.wagon.heading) * targetDist;
+      let ty = this.wagon.y + 3.0; 
+      
+      this.camera.setPosition(vec3.fromValues(cx, seatY, cz));
+      this.camera.setTarget(vec3.fromValues(tx, ty, tz));
+    }
 
     this.applyViewMatrix();
     this.lights[0].update();
@@ -721,8 +781,8 @@ export class MyScene extends CGFscene {
     this.treeSet.display();
     this.popMatrix();
     this.pushMatrix();
-    this.translate(0, 3.0, -25.0);
-    this.rotate(0, 0, 1, 0);
+    this.translate(-35, 3.0, -75);
+    this.scale(1.6, 1.6, 1.6);
     this.barn.display();
     this.popMatrix();
 
@@ -832,7 +892,7 @@ export class MyScene extends CGFscene {
       this.pushMatrix();
       this.translate(bale.x, bale.y, bale.z);
       this.rotate(bale.rotY, 0, 1, 0);
-      this.scale(bale.scale, bale.scale, bale.scale);
+      this.scale(bale.scale * 2.0, bale.scale * 2.0, bale.scale * 2.0);
       this.hay.display();
       this.popMatrix();
     }
@@ -844,17 +904,28 @@ export class MyScene extends CGFscene {
 
       let dx = this.wagon.x - p.x;
       let dz = this.wagon.z - p.z;
-      let nearby = (dx * dx + dz * dz) < 225.0;
+      let nearby = (dx * dx + dz * dz) < 625.0; // Appear within ~25 units
 
       this.pushMatrix();
-      this.translate(p.x + 35, py + 1.0, p.z);
-      this.scale(nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9);
-      if (nearby) {
+      if (!nearby) {
+        // Draw an animated bouncing arrow pointing down
+        let t = Date.now() / 200.0;
+        let bounceY = Math.sin(t) * 0.5;
+        this.translate(p.x + 35, py + 4.0 + bounceY, p.z);
+        this.rotate(Math.PI, 1, 0, 0); // Point downwards
+        this.scale(0.8, 1.5, 0.8);
+        this.hayAppearance.setEmission(1, 0, 0, 1);
+        this.hayAppearance.apply();
+        this.arrowCone.display();
+        this.hayAppearance.setEmission(0, 0, 0, 1);
+        this.hayAppearance.apply();
+      } else {
+        // Draw the actual hay bale
+        this.translate(p.x + 35, py + 1.0, p.z);
+        this.scale(2.5, 2.5, 2.5);
         this.hayAppearance.setEmission(0.4, 0.3, 0.1, 1);
         this.hayAppearance.apply();
-      }
-      this.hay.display();
-      if (nearby) {
+        this.hay.display();
         this.hayAppearance.setEmission(0, 0, 0, 1);
         this.hayAppearance.apply();
       }
@@ -866,8 +937,8 @@ export class MyScene extends CGFscene {
       if (py === null || isNaN(py)) py = 0;
 
       this.pushMatrix();
-      this.translate(p.x + 35, py + 0.6, p.z);
-      this.scale(0.95, 0.95, 0.95);
+      this.translate(p.x + 35, py + 1.0, p.z);
+      this.scale(2.5, 2.5, 2.5);
       this.hay.display();
       this.popMatrix();
     }

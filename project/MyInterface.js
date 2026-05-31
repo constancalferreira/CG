@@ -18,12 +18,7 @@ export class MyInterface extends CGFinterface {
     this.gui = new dat.GUI();
 
     this.gui.add(this.scene, "displayAxis").name("Display Axis");
-    this.gui
-      .add(this.scene, "lockCameraInside")
-      .name("Lock Camera Inside")
-      .onChange((value) => {
-        if (value) this.scene.lockCameraPositionInside();
-      });
+    this.gui.add(this.scene, "cameraMode", ["Free", "Follow Wagon"]).name("Camera Mode");
     this.gui.add(this.scene, "displayNormals").name("Display normals");
 
     if (this.scene && this.scene.gameState) {

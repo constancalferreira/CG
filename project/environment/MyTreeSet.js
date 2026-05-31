@@ -1,4 +1,4 @@
-import { CGFobject } from "../../lib/CGF.js";
+import { MyScatteredSet } from "./MyScatteredSet.js";
 import { MyTree } from "./MyTree.js";
 
 /**
@@ -8,11 +8,10 @@ import { MyTree } from "./MyTree.js";
  * @param numTrees - Number of trees to scatter
  * @param floorSize - Size of the terrain floor
  */
-export class MyTreeSet extends CGFobject {
+export class MyTreeSet extends MyScatteredSet {
   constructor(scene, numTrees, floorSize) {
-    super(scene);
+    super(scene, floorSize);
     this.numTrees = numTrees;
-    this.floorSize = floorSize;
 
     this.surfaceOffset = -0.1;
 
@@ -24,37 +23,24 @@ export class MyTreeSet extends CGFobject {
 
   generateTrees() {
     for (let i = 0; i < this.numTrees; i++) {
-      let trunkHeight = 1.5 + Math.random() * 1.0;
-      let trunkRadius = 0.18 + Math.random() * 0.1;
-      let coneHeight = 2.2 + Math.random() * 1.2;
-      let coneRadius = 1.4 + Math.random() * 0.8;
+      let trunkHeight = 14 + Math.random() * 8;
+      let trunkRadius = 0.4 + Math.random() * 0.25;
+      let coneHeight  = 4 + Math.random() * 2.5;
+      let coneRadius  = 3.5 + Math.random() * 1.5;
 
       let tree = new MyTree(this.scene, trunkHeight, trunkRadius, coneHeight, coneRadius);
 
-      // Random placement across terrain, avoiding the paths
-      let tx = 0;
-      let tz = 0;
-      let attempts = 0;
-      const maxAttempts = 30;
       let spawnRange = this.floorSize * 0.45;
-
-      do {
-        tx = (Math.random() - 0.5) * this.floorSize;
-        tz = (Math.random() - 0.5) * this.floorSize;
-        attempts++;
-      } while (
-        (this.scene.rockSet && this.scene.rockSet.isOnPath(tx, tz) || Math.sqrt(tx * tx + tz * tz) > spawnRange) &&
-        attempts < maxAttempts
-      );
+      let pos = this._findValidSpawnPoint(spawnRange);
 
       let rotY = Math.random() * Math.PI * 2;
       let scale = 0.8 + Math.random() * 0.4;
 
       this.trees.push({
         tree: tree,
-        x: tx,
+        x: pos.x,
         y: 0,
-        z: tz,
+        z: pos.z,
         rotY: rotY,
         scale: scale
       });
@@ -62,16 +48,7 @@ export class MyTreeSet extends CGFobject {
   }
 
   updateTreeHeights() {
-    if (this.heightsCalculated) return;
-
-    if (
-      !this.scene.heightMap.image ||
-      !this.scene.baseHeightMap.image ||
-      !this.scene.heightMap.image.complete ||
-      !this.scene.baseHeightMap.image.complete
-    ) {
-      return;
-    }
+    if (this.heightsCalculated || !this.isTerrainLoaded()) return;
 
     this.heightsCalculated = true;
 
