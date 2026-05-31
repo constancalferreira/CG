@@ -152,6 +152,13 @@ export class MyScene extends CGFscene {
       { x: 60, z: 60, collected: false },   // right bottom
       { x: 80, z: 10, collected: false },   // mid right
     ];
+
+    // Generate 30 random hay bales scattered around the map
+    for (let i = 0; i < 30; i++) {
+      let rx = (Math.random() * 160) - 80;
+      let rz = (Math.random() * 160) - 80;
+      this.hayPickups.push({ x: rx, z: rz, collected: false });
+    }
     this.arrowCone = new MyTreeLeaves(this, 12, 5);
 
     this.deliveredHay = [];
@@ -561,8 +568,8 @@ export class MyScene extends CGFscene {
     const playing = this.gameState && this.gameState.gamePhase === "playing";
 
     if (playing) {
-      // Passive health decrease over time (e.g., 2 health per second)
-      this.applyDamage(2.0 * dtSec);
+      // Passive health decrease over time
+      this.applyDamage(0.5 * dtSec);
 
       if (this.wagonController) this.wagonController.update(deltaTime);
       if (this.wagon && this.wagon.update) {

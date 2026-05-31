@@ -23,6 +23,7 @@ export class MyHorse {
   }
 
   display() {
+    this.bodyMat.apply();
     this.model.display();
   }
 }
