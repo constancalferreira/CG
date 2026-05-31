@@ -832,7 +832,7 @@ export class MyScene extends CGFscene {
       this.pushMatrix();
       this.translate(bale.x, bale.y, bale.z);
       this.rotate(bale.rotY, 0, 1, 0);
-      this.scale(bale.scale, bale.scale, bale.scale);
+      this.scale(bale.scale * 2.0, bale.scale * 2.0, bale.scale * 2.0);
       this.hay.display();
       this.popMatrix();
     }
@@ -848,7 +848,7 @@ export class MyScene extends CGFscene {
 
       this.pushMatrix();
       this.translate(p.x + 35, py + 1.0, p.z);
-      this.scale(nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9, nearby ? 1.3 : 0.9);
+      this.scale(nearby ? 2.5 : 1.8, nearby ? 2.5 : 1.8, nearby ? 2.5 : 1.8);
       if (nearby) {
         this.hayAppearance.setEmission(0.4, 0.3, 0.1, 1);
         this.hayAppearance.apply();
