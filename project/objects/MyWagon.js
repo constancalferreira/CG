@@ -92,7 +92,9 @@ export class MyWagon extends CGFobject {
     }
 
     pickupHay() {
-        if (this.hayCount < this.maxHay) this.hayCount++;
+        if (this.hayCount >= this.maxHay) return false;
+        this.hayCount++;
+        return true;
     }
 
     dropHay() {

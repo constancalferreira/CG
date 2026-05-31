@@ -119,7 +119,7 @@ export class MyScene extends CGFscene {
       instantDamageHoldDurationMs: 400,
       instantHealHoldDurationMs: 400,
       barnDropCenter: [-35, -41],
-      barnDropRadius: 12,
+      barnDropRadius: 18,
     };
 
     this.hayPickups = [

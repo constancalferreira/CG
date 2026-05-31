@@ -49,8 +49,8 @@ export class WagonController {
           }
         }
         if (nearest) {
-          nearest.collected = true;
-          this.wagon.pickupHay();
+          const picked = this.wagon.pickupHay();
+          if (picked) nearest.collected = true;
         }
       } else {
         this.wagon.pickupHay();
