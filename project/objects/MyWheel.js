@@ -17,11 +17,13 @@ export class MyWheel extends CGFobject {
     display() {
         this.scene.pushMatrix();
         this.scene.scale(this.radius, this.radius, this.thickness);
+        this.scene.translate(0, 0, -0.5);
         this.rim.display();
         this.scene.popMatrix();
 
         this.scene.pushMatrix();
         this.scene.scale(this.radius * 0.28, this.radius * 0.28, this.thickness * 1.1);
+        this.scene.translate(0, 0, -0.5);
         this.hub.display();
         this.scene.popMatrix();
 
