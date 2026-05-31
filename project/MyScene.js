@@ -561,6 +561,9 @@ export class MyScene extends CGFscene {
     const playing = this.gameState && this.gameState.gamePhase === "playing";
 
     if (playing) {
+      // Passive health decrease over time (e.g., 2 health per second)
+      this.applyDamage(2.0 * dtSec);
+
       if (this.wagonController) this.wagonController.update(deltaTime);
       if (this.wagon && this.wagon.update) {
         this.wagon.update(deltaTime);
