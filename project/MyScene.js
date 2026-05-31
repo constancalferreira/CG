@@ -48,6 +48,7 @@ export class MyScene extends CGFscene {
     this.skyDomeSize = 150;
     let fullFloorSize = this.skyDomeSize * 2.0;
     this.lockCameraInside = false;
+    this.cameraMode = "Free"; // "Free" or "Wagon POV"
 
     this.axis = new CGFaxis(this);
     this.halfSphere = new MyHalfSphere(this, 30, 16);
@@ -653,6 +654,24 @@ export class MyScene extends CGFscene {
 
     if (this.lockCameraInside) this.lockCameraPositionInside();
 
+    if (this.cameraMode === "Follow Wagon" && this.wagon) {
+      // High and wide chase camera, pushed even further back
+      let seatY = this.wagon.y + 42.0;
+      
+      let forwardOffset = -60.0; 
+      let cx = this.wagon.x + Math.sin(this.wagon.heading) * forwardOffset;
+      let cz = this.wagon.z + Math.cos(this.wagon.heading) * forwardOffset;
+      
+      // Aim the camera just far enough ahead to keep the wagon at the bottom of the screen WITHOUT cutting off the back wheels
+      let targetDist = 12.0;
+      let tx = this.wagon.x + Math.sin(this.wagon.heading) * targetDist;
+      let tz = this.wagon.z + Math.cos(this.wagon.heading) * targetDist;
+      let ty = this.wagon.y + 3.0; 
+      
+      this.camera.setPosition(vec3.fromValues(cx, seatY, cz));
+      this.camera.setTarget(vec3.fromValues(tx, ty, tz));
+    }
+
     this.applyViewMatrix();
     this.lights[0].update();
     this.lights[1].update();
@@ -875,7 +894,7 @@ export class MyScene extends CGFscene {
 
       let dx = this.wagon.x - p.x;
       let dz = this.wagon.z - p.z;
-      let nearby = (dx * dx + dz * dz) < 225.0;
+      let nearby = (dx * dx + dz * dz) < 625.0; // Appear within ~25 units
 
       this.pushMatrix();
       if (!nearby) {
