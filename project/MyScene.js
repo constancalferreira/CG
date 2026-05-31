@@ -214,6 +214,10 @@ export class MyScene extends CGFscene {
 
     this.setUpdatePeriod(50);
     this.lastTime = 0;
+
+    this._overlayPhaseShown = "playing";
+    this.initGameOverlay();
+    this.updateGameOverlay();
   }
 
   initLights() {
@@ -446,6 +450,70 @@ export class MyScene extends CGFscene {
     this.wagon.turn(0);
   }
 
+
+  initGameOverlay() {
+    if (this.gameOverlayElement) return;
+
+    this.gameOverlayElement = document.createElement("div");
+    this.gameOverlayElement.style.position = "fixed";
+    this.gameOverlayElement.style.inset = "0";
+    this.gameOverlayElement.style.display = "none";
+    this.gameOverlayElement.style.alignItems = "center";
+    this.gameOverlayElement.style.justifyContent = "center";
+    this.gameOverlayElement.style.background = "rgba(5, 8, 16, 0.55)";
+    this.gameOverlayElement.style.zIndex = "999";
+    this.gameOverlayElement.style.pointerEvents = "none";
+
+    const panel = document.createElement("div");
+    panel.style.textAlign = "center";
+    panel.style.color = "#f8f8f2";
+    panel.style.textShadow = "0 6px 18px rgba(0, 0, 0, 0.75)";
+    panel.style.fontFamily = "Georgia, 'Times New Roman', serif";
+    panel.style.padding = "3rem 2.5rem";
+    panel.style.border = "3px solid rgba(255, 255, 255, 0.75)";
+    panel.style.background = "rgba(0, 0, 0, 0.22)";
+
+    this.gameOverlayTitle = document.createElement("div");
+    this.gameOverlayTitle.style.fontSize = "clamp(3.2rem, 10vw, 7rem)";
+    this.gameOverlayTitle.style.fontWeight = "700";
+    this.gameOverlayTitle.style.letterSpacing = "0.08em";
+    this.gameOverlayTitle.style.marginBottom = "1.2rem";
+
+    this.gameOverlayScore = document.createElement("div");
+    this.gameOverlayScore.style.fontSize = "clamp(1.2rem, 3.2vw, 2.1rem)";
+    this.gameOverlayScore.style.marginBottom = "0.6rem";
+
+    this.gameOverlayHint = document.createElement("div");
+    this.gameOverlayHint.style.fontSize = "clamp(1rem, 2.2vw, 1.5rem)";
+    this.gameOverlayHint.style.opacity = "0.92";
+    this.gameOverlayHint.textContent = "Refresh the page to restart";
+
+    panel.appendChild(this.gameOverlayTitle);
+    panel.appendChild(this.gameOverlayScore);
+    panel.appendChild(this.gameOverlayHint);
+    this.gameOverlayElement.appendChild(panel);
+    document.body.appendChild(this.gameOverlayElement);
+  }
+
+  updateGameOverlay() {
+    if (!this.gameOverlayElement || !this.gameState) return;
+
+    const phase = this.gameState.gamePhase;
+    if (phase === "playing") {
+      this.gameOverlayElement.style.display = "none";
+      this._overlayPhaseShown = "playing";
+      return;
+    }
+
+    if (phase !== this._overlayPhaseShown) {
+      this.gameOverlayTitle.textContent = phase === "won" ? "YOU WIN" : "GAME OVER";
+      this._overlayPhaseShown = phase;
+    }
+
+    this.gameOverlayScore.textContent = `Score: ${this.gameState.scoreSeconds.toFixed(1)} s`;
+    this.gameOverlayElement.style.display = "flex";
+  }
+
   updateInstantStatVisibility(deltaTimeMs) {
     if (!this.gameState) return;
 
@@ -519,6 +587,7 @@ export class MyScene extends CGFscene {
     }
 
     this.updateInstantStatVisibility(deltaTime);
+    this.updateGameOverlay();
   }
 
   lockCameraPositionInside() {

@@ -16,6 +16,10 @@ export class WagonController {
     const iface = this._getInterface();
     if (!iface || !this.wagon) return;
 
+    if (this.scene && this.scene.gameState && this.scene.gameState.gamePhase !== 'playing') {
+      return;
+    }
+
     if (iface.isKeyPressed('KeyW')) {
       this.wagon.accelerate(this.wagon.acceleration * this.accelFactor);
     }
