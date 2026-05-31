@@ -98,8 +98,11 @@ export class MyScene extends CGFscene {
     this.gameState = {
       maxHealth: 100,
       currentHealth: 100,
+      gamePhase: "playing",
       instantDamage: 0,
       instantHeal: 0,
+      instantDamageHoldMs: 0,
+      instantHealHoldMs: 0,
       barnDroppedBales: 0,
       scoreSeconds: 0,
 
@@ -112,6 +115,9 @@ export class MyScene extends CGFscene {
       collisionImpactDamage: 8,
       rockContactDamagePerSec: 4,
       healPerDeliveredBale: 10,
+      targetDeliveredBales: 10,
+      instantDamageHoldDurationMs: 400,
+      instantHealHoldDurationMs: 400,
       barnDropCenter: [-35, -41],
       barnDropRadius: 12,
     };
@@ -385,6 +391,7 @@ export class MyScene extends CGFscene {
 
   applyDamage(amount) {
     if (!this.gameState || amount <= 0) return;
+    if (this.gameState.gamePhase !== "playing") return;
 
     const prev = this.gameState.currentHealth;
     const next = Math.max(0, prev - amount);
@@ -392,7 +399,14 @@ export class MyScene extends CGFscene {
 
     this.gameState.currentHealth = next;
     this.gameState.instantDamage += applied;
+    if (applied > 0) {
+      this.gameState.instantDamageHoldMs = this.gameTuning.instantDamageHoldDurationMs;
+    }
     this.gameState.isGameOver = next <= 0;
+    if (next <= 0) {
+      this.gameState.gamePhase = "lost";
+      this.stopWagonMotion();
+    }
   }
 
   applyHeal(amount) {
@@ -404,22 +418,46 @@ export class MyScene extends CGFscene {
 
     this.gameState.currentHealth = next;
     this.gameState.instantHeal += applied;
+    if (applied > 0) {
+      this.gameState.instantHealHoldMs = this.gameTuning.instantHealHoldDurationMs;
+    }
   }
 
   registerBaleDrop(x, z) {
     if (!this.gameState) return false;
+    if (this.gameState.gamePhase !== "playing") return false;
     if (!this.isInsideBarnDropZone(x, z)) return false;
 
     this.gameState.barnDroppedBales += 1;
     this.applyHeal(this.gameTuning.healPerDeliveredBale);
     this.deliveredHay.push({ x, z });
+
+    if (this.gameState.barnDroppedBales >= this.gameTuning.targetDeliveredBales) {
+      this.gameState.gamePhase = "won";
+      this.stopWagonMotion();
+    }
+
     return true;
   }
 
-  resetInstantStats() {
+  stopWagonMotion() {
+    if (!this.wagon) return;
+    this.wagon.speed = 0;
+    this.wagon.turn(0);
+  }
+
+  updateInstantStatVisibility(deltaTimeMs) {
     if (!this.gameState) return;
-    this.gameState.instantDamage = 0;
-    this.gameState.instantHeal = 0;
+
+    this.gameState.instantDamageHoldMs = Math.max(0, this.gameState.instantDamageHoldMs - deltaTimeMs);
+    this.gameState.instantHealHoldMs = Math.max(0, this.gameState.instantHealHoldMs - deltaTimeMs);
+
+    if (this.gameState.instantDamageHoldMs <= 0) {
+      this.gameState.instantDamage = 0;
+    }
+    if (this.gameState.instantHealHoldMs <= 0) {
+      this.gameState.instantHeal = 0;
+    }
   }
 
 
@@ -434,17 +472,25 @@ export class MyScene extends CGFscene {
 
     if (this.gameState) {
       this.gameState.lastUpdateMs = t;
-      this.resetInstantStats();
+
+      const gameActive = this.gameState.gamePhase === "playing";
+      if (gameActive && dtSec > 0) {
+        this.gameState.scoreSeconds += dtSec;
+      }
     }
 
-    if (this.wagonController) this.wagonController.update(deltaTime);
-    if (this.wagon && this.wagon.update) {
-      this.wagon.update(deltaTime);
+    const playing = this.gameState && this.gameState.gamePhase === "playing";
+
+    if (playing) {
+      if (this.wagonController) this.wagonController.update(deltaTime);
+      if (this.wagon && this.wagon.update) {
+        this.wagon.update(deltaTime);
+      }
     }
 
     let hasRockContact = false;
     const wagonRadius = 1.35;
-    if (this.wagon && this.rockSet && this.rockSet.rockTransforms) {
+    if (playing && this.wagon && this.rockSet && this.rockSet.rockTransforms) {
       for (let transform of this.rockSet.rockTransforms) {
         if (!transform || !transform.translate || !transform.scale) continue;
 
@@ -463,14 +509,16 @@ export class MyScene extends CGFscene {
     }
 
     if (this.gameState) {
-      if (hasRockContact && !this.gameState.prevRockContact) {
+      if (playing && hasRockContact && !this.gameState.prevRockContact) {
         this.applyDamage(this.gameTuning.collisionImpactDamage);
       }
-      if (hasRockContact && dtSec > 0) {
+      if (playing && hasRockContact && dtSec > 0) {
         this.applyDamage(this.gameTuning.rockContactDamagePerSec * dtSec);
       }
       this.gameState.prevRockContact = hasRockContact;
     }
+
+    this.updateInstantStatVisibility(deltaTime);
   }
 
   lockCameraPositionInside() {
