@@ -19,6 +19,7 @@ import { MyRock } from "./environment/MyRock.js";
 import { MyRockSet } from "./environment/MyRockSet.js";
 import { MyFlowerSet } from "./objects/MyFlowerSet.js";
 import { MyTreeSet } from "./environment/MyTreeSet.js";
+import { MyTreeLeaves } from "./environment/MyTreeLeaves.js";
 import { MyWagon } from "./objects/MyWagon.js";
 import { MyHorse } from "./objects/MyHorse.js";
 import { WagonController } from "./controls/WagonController.js";
@@ -142,6 +143,7 @@ export class MyScene extends CGFscene {
       { x: 85, z: -80, collected: false },
       { x: 45, z: -85, collected: false },
     ];
+    this.arrowCone = new MyTreeLeaves(this, 12, 5);
 
     this.deliveredHay = [];
 
@@ -556,8 +558,10 @@ export class MyScene extends CGFscene {
       }
     }
 
-    let hasRockContact = false;
+    let hasObstacleContact = false;
     const wagonRadius = 1.35;
+    
+    // Check Rock Collisions
     if (playing && this.wagon && this.rockSet && this.rockSet.rockTransforms) {
       for (let transform of this.rockSet.rockTransforms) {
         if (!transform || !transform.translate || !transform.scale) continue;
@@ -570,20 +574,39 @@ export class MyScene extends CGFscene {
         const minDist = rockRadius + wagonRadius;
 
         if (dx * dx + dz * dz < minDist * minDist) {
-          hasRockContact = true;
+          hasObstacleContact = true;
+          break;
+        }
+      }
+    }
+
+    // Check Tree Collisions
+    if (playing && this.wagon && this.treeSet && this.treeSet.trees && !hasObstacleContact) {
+      for (let t of this.treeSet.trees) {
+        const tx = t.x;
+        const tz = t.z;
+        // The trunk itself is very thin (0.4-0.6), but from a top-down view the tree is huge.
+        // We use a much larger effective radius (2.5) so hitting the main leafy area triggers the crash.
+        const treeEffectiveRadius = 2.5 * t.scale;
+        const dx = this.wagon.x - tx;
+        const dz = this.wagon.z - tz;
+        const minDist = treeEffectiveRadius + wagonRadius;
+
+        if (dx * dx + dz * dz < minDist * minDist) {
+          hasObstacleContact = true;
           break;
         }
       }
     }
 
     if (this.gameState) {
-      if (playing && hasRockContact && !this.gameState.prevRockContact) {
+      if (playing && hasObstacleContact && !this.gameState.prevRockContact) {
         this.applyDamage(this.gameTuning.collisionImpactDamage);
       }
-      if (playing && hasRockContact && dtSec > 0) {
+      if (playing && hasObstacleContact && dtSec > 0) {
         this.applyDamage(this.gameTuning.rockContactDamagePerSec * dtSec);
       }
-      this.gameState.prevRockContact = hasRockContact;
+      this.gameState.prevRockContact = hasObstacleContact;
     }
 
     this.updateInstantStatVisibility(deltaTime);
@@ -847,14 +870,25 @@ export class MyScene extends CGFscene {
       let nearby = (dx * dx + dz * dz) < 225.0;
 
       this.pushMatrix();
-      this.translate(p.x + 35, py + 1.0, p.z);
-      this.scale(nearby ? 2.5 : 1.8, nearby ? 2.5 : 1.8, nearby ? 2.5 : 1.8);
-      if (nearby) {
+      if (!nearby) {
+        // Draw an animated bouncing arrow pointing down
+        let t = Date.now() / 200.0;
+        let bounceY = Math.sin(t) * 0.5;
+        this.translate(p.x + 35, py + 4.0 + bounceY, p.z);
+        this.rotate(Math.PI, 1, 0, 0); // Point downwards
+        this.scale(0.8, 1.5, 0.8);
+        this.hayAppearance.setEmission(1, 0, 0, 1);
+        this.hayAppearance.apply();
+        this.arrowCone.display();
+        this.hayAppearance.setEmission(0, 0, 0, 1);
+        this.hayAppearance.apply();
+      } else {
+        // Draw the actual hay bale
+        this.translate(p.x + 35, py + 1.0, p.z);
+        this.scale(2.5, 2.5, 2.5);
         this.hayAppearance.setEmission(0.4, 0.3, 0.1, 1);
         this.hayAppearance.apply();
-      }
-      this.hay.display();
-      if (nearby) {
+        this.hay.display();
         this.hayAppearance.setEmission(0, 0, 0, 1);
         this.hayAppearance.apply();
       }

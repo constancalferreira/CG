@@ -70,7 +70,7 @@ export class MyWagon extends CGFobject {
 
         // --- Hay payload ----------------------------------------------------
         this.hayCount = 0;
-        this.maxHay   = 5;
+        this.maxHay   = 2;
 
         // --- Terrain callback -----------------------------------------------
         this._getHeight = null;

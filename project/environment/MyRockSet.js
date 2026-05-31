@@ -19,7 +19,7 @@ export class MyRockSet extends MyScatteredSet {
 
   generateRocks() {
     for (let i = 0; i < this.numRocks; i++) {
-      let radius = 0.2 + Math.random() * 0.4;
+      let radius = 0.4 + Math.random() * 1.2;
       let rock = new MyRock(this.scene, 7, 7, radius);
 
       let halfSize = this.floorSize * 0.4; // Stay slightly inside edges
