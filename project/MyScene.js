@@ -124,13 +124,14 @@ export class MyScene extends CGFscene {
     };
 
     this.hayPickups = [
-      { x: -10, z: -30, collected: false },
-      { x: 5, z: -40, collected: false },
-      { x: -20, z: -55, collected: false },
+      // Barn area: just the one that says "pick up"
+      { x: -10, z: -30, collected: false }, 
+      
+      // Hay field (inside the fences: X from 35 to 86, Z from -85 to -8)
       { x: 40, z: -10, collected: false },
       { x: 55, z: -15, collected: false },
       { x: 70, z: -12, collected: false },
-      { x: 85, z: -18, collected: false },
+      { x: 75, z: -18, collected: false }, // moved away from X=85 fence
       { x: 45, z: -30, collected: false },
       { x: 60, z: -35, collected: false },
       { x: 75, z: -28, collected: false },
@@ -140,8 +141,15 @@ export class MyScene extends CGFscene {
       { x: 38, z: -65, collected: false },
       { x: 55, z: -70, collected: false },
       { x: 70, z: -75, collected: false },
-      { x: 85, z: -80, collected: false },
-      { x: 45, z: -85, collected: false },
+      { x: 75, z: -80, collected: false }, // moved away from X=85 and Z=-85 fences
+
+      // Scattered throughout the rest of the map
+      { x: -60, z: -60, collected: false }, // far left
+      { x: -70, z: 20, collected: false },  // left bottom
+      { x: -30, z: 60, collected: false },  // bottom middle
+      { x: 20, z: 40, collected: false },   // center bottom
+      { x: 60, z: 60, collected: false },   // right bottom
+      { x: 80, z: 10, collected: false },   // mid right
     ];
     this.arrowCone = new MyTreeLeaves(this, 12, 5);
 
@@ -900,8 +908,8 @@ export class MyScene extends CGFscene {
       if (py === null || isNaN(py)) py = 0;
 
       this.pushMatrix();
-      this.translate(p.x + 35, py + 0.6, p.z);
-      this.scale(0.95, 0.95, 0.95);
+      this.translate(p.x + 35, py + 1.0, p.z);
+      this.scale(2.5, 2.5, 2.5);
       this.hay.display();
       this.popMatrix();
     }
