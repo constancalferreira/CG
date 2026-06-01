@@ -5,7 +5,7 @@
 ## Project & Team
 - **T05 - G05**
 - **Group members:**
-  -Constança Lemos Ferreira (202306850) 
+  - Constança Lemos Ferreira (202306850) 
   - Leonor Alexandra Grilo Matias (202303772)
   - Pedro Andrade de Castro (202200044) 
 
@@ -59,6 +59,6 @@ Notes: additional GUI toggles available via the on-screen dat.GUI panel (axis, n
 
 ## AI use declaration
 Some development tasks were assisted by AI tools for productivity and prototyping. AI was used to:
-- generate and refactor README content and documentation templates;
+- generate and refactor README content;
 - propose code edits and algorithm sketches (e.g., collision helpers, wheel centering) that were manually reviewed and integrated as appropriate.
 
