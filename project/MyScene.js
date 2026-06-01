@@ -126,8 +126,8 @@ export class MyScene extends CGFscene {
 
     this.hayPickups = [
       // Barn area: just the one that says "pick up"
-      { x: -10, z: -30, collected: false }, 
-      
+      { x: -10, z: -30, collected: false },
+
       // Hay field (inside the fences: X from 35 to 86, Z from -85 to -8)
       { x: 40, z: -10, collected: false },
       { x: 55, z: -15, collected: false },
@@ -153,8 +153,8 @@ export class MyScene extends CGFscene {
       { x: 80, z: 10, collected: false },   // mid right
     ];
 
-    // Generate 30 random hay bales scattered around the map
-    for (let i = 0; i < 30; i++) {
+    // Generate a few random hay bales scattered around the map
+    for (let i = 0; i < 6; i++) {
       let rx = (Math.random() * 160) - 80;
       let rz = (Math.random() * 160) - 80;
       this.hayPickups.push({ x: rx, z: rz, collected: false });
@@ -579,7 +579,7 @@ export class MyScene extends CGFscene {
 
     let hasObstacleContact = false;
     const wagonRadius = 1.35;
-    
+
     // Check Rock Collisions
     if (playing && this.wagon && this.rockSet && this.rockSet.rockTransforms) {
       for (let transform of this.rockSet.rockTransforms) {
@@ -667,17 +667,17 @@ export class MyScene extends CGFscene {
     if (this.cameraMode === "Follow Wagon" && this.wagon) {
       // High and wide chase camera, pushed even further back
       let seatY = this.wagon.y + 42.0;
-      
-      let forwardOffset = -60.0; 
+
+      let forwardOffset = -60.0;
       let cx = this.wagon.x + Math.sin(this.wagon.heading) * forwardOffset;
       let cz = this.wagon.z + Math.cos(this.wagon.heading) * forwardOffset;
-      
+
       // Aim the camera just far enough ahead to keep the wagon at the bottom of the screen WITHOUT cutting off the back wheels
       let targetDist = 12.0;
       let tx = this.wagon.x + Math.sin(this.wagon.heading) * targetDist;
       let tz = this.wagon.z + Math.cos(this.wagon.heading) * targetDist;
-      let ty = this.wagon.y + 3.0; 
-      
+      let ty = this.wagon.y + 3.0;
+
       this.camera.setPosition(vec3.fromValues(cx, seatY, cz));
       this.camera.setTarget(vec3.fromValues(tx, ty, tz));
     }

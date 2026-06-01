@@ -92,18 +92,24 @@ export class MyWagon extends CGFobject {
         const s = this.scene;
 
         // Dark weathered wood
+        this.wagonTex = new CGFtexture(s, 'textures/wagon.avif');
+
         this.woodMat = new CGFappearance(s);
-        this.woodMat.setAmbient(0.25, 0.16, 0.08, 1);
-        this.woodMat.setDiffuse(0.55, 0.38, 0.18, 1);
-        this.woodMat.setSpecular(0.05, 0.05, 0.03, 1);
+        this.woodMat.setAmbient(0.8, 0.8, 0.8, 1);
+        this.woodMat.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.woodMat.setSpecular(0.1, 0.1, 0.1, 1);
         this.woodMat.setShininess(8);
+        this.woodMat.setTexture(this.wagonTex);
+        this.woodMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // Slightly lighter planks for bed floor
         this.plankMat = new CGFappearance(s);
-        this.plankMat.setAmbient(0.30, 0.20, 0.10, 1);
-        this.plankMat.setDiffuse(0.62, 0.44, 0.22, 1);
-        this.plankMat.setSpecular(0.04, 0.04, 0.02, 1);
+        this.plankMat.setAmbient(0.9, 0.9, 0.9, 1);
+        this.plankMat.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.plankMat.setSpecular(0.1, 0.1, 0.1, 1);
         this.plankMat.setShininess(6);
+        this.plankMat.setTexture(this.wagonTex);
+        this.plankMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // Iron-grey for metal parts (axle bands, hub rings)
         this.ironMat = new CGFappearance(s);
@@ -113,11 +119,14 @@ export class MyWagon extends CGFobject {
         this.ironMat.setShininess(40);
 
         // Off-white canvas cloth for the canopy
+        this.canopyTex = new CGFtexture(s, 'textures/cloth.png');
         this.canopyMat = new CGFappearance(s);
-        this.canopyMat.setAmbient(0.55, 0.52, 0.44, 1);
-        this.canopyMat.setDiffuse(0.82, 0.78, 0.65, 1);
-        this.canopyMat.setSpecular(0.05, 0.05, 0.04, 1);
+        this.canopyMat.setAmbient(0.8, 0.8, 0.8, 1);
+        this.canopyMat.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.canopyMat.setSpecular(0.1, 0.1, 0.1, 1);
         this.canopyMat.setShininess(3);
+        this.canopyMat.setTexture(this.canopyTex);
+        this.canopyMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // Hay – same texture as the world-space bales
         this.hayMat = new CGFappearance(s);
